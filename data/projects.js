@@ -8,16 +8,14 @@
 window.SITE = {
   name: "Conor O'Rourke",
 
-  /* The hero sentence. Keep it to one idea. Line breaks are set by the
-     browser, not by you — don't add <br>. */
+  /* The hero line. One idea. Don't add <br> — the browser handles wrapping. */
   positioning:
-    "I put numbers on problems that resist being measured, then explain them to the people who have to decide.",
+    "I sell microscopes to engineers, and build football data products on my own time.",
 
   /* The quieter lines under the hero rule. One string per line. */
   standfirst: [
-    "Sales engineer at Keyence, selling and specifying microscopes to engineers who ask hard questions.",
-    "Biomedical engineering degree. Based in Minneapolis.",
-    "Evenings and weekends: football data products, shipped end to end.",
+    "Sales engineer at Keyence since 2024. Biomedical engineering before that. Minneapolis.",
+    "Five projects below. One is live with eleven games in it. The rest run from finished to honestly unfinished, and I've said which is which.",
   ],
 
   links: [
@@ -28,9 +26,8 @@ window.SITE = {
   ],
 
   about: [
-    "I came out of biomedical engineering expecting to be in a lab, and ended up in front of customers. It turned out to be the better fit. At Keyence I sell microscopy and measurement systems, which means walking into a plant or a lab where someone has a problem they can't describe precisely yet, working out what they actually need to see, and proving a machine can see it. The technical depth is the easy part to respect. The harder skill is translating between a spec sheet and a person with a deadline.",
-    "The projects on this page are the same skill applied to my own ideas. Nobody specified them. I picked a vague question — is this market price wrong, how hard is this trivia question, how do I learn Polish before next summer — decided what a working answer looked like, built it, and then had to be honest about what it did and didn't prove. Several of them are more interesting for the parts that failed: a scraper that got blocked, a model that's overconfident on home favourites, a scoring system that turned out to be measuring the wrong thing.",
-    "An engineer who sells, and a builder who ships. Both halves of that are load-bearing.",
+    "I did a biomedical engineering degree expecting to end up in a lab, and ended up in front of customers instead. At Keyence I sell microscopy and measurement systems. Most of the job is walking into a lab where someone has a problem they can't describe yet, working out what they actually need to see, and proving a machine can see it.",
+    "The projects here are that job applied to my own ideas. I pick a question I can't answer, decide what a working answer would look like, build it, then try to be straight about what it did and didn't prove. The Kalshi model is overconfident on home favourites. The analytics pipeline only exists in its current form because FBref blocked my scraper. Those are usually the parts worth talking about.",
   ],
 
   /* -------------------------------------------------------------------------
@@ -45,79 +42,56 @@ window.SITE = {
       name: "Footini",
       scale: "featured",
       tagline:
-        "A football mini-game hub — 11 games, 36 modes, a daily set, streaks and private leagues. Built, deployed and running.",
+        "A football mini-game hub. Eleven games, 36 modes, a daily set, streaks and private leagues. Live on Fly.io.",
       status: { label: "Live", tone: "live" },
 
       problem:
-        "Football trivia games are scattered across a dozen single-purpose sites, and almost all of them pitch at the same difficulty: too easy for stat-heads, too obscure for casual fans. I wanted one place that held a whole lineup of games, remembered how you were doing, gave you something new every day, and let you choose how hard it should be — with a real answer to \"hard for whom?\" rather than a guess.",
+        "Football trivia games are scattered across a dozen single-purpose sites, and they all pitch at roughly one difficulty: too easy for stat-heads, too obscure for everyone else. I wanted one place that held a whole lineup, remembered how you were doing, and let you pick how hard it should be — with a real answer to \"hard for whom?\"",
 
       built: [
-        "One Flask app hosting 11 games across 36 playable modes, all working: a transfer-fee market game, career-path guessing, a Connections-style grid, a six-degrees pathfinder, a build-your-XI drafting game graded against the best XI you could have picked, a 3×3 overlap grid, squad recall, a relay that tours football history by whichever player you name, and more.",
-        "A four-rung difficulty ladder across the games, a daily set with a day-streak (plus banked streak freezes for a missed day), global daily and all-time leaderboards, and private mini-leagues you join by share link.",
-        "An installable PWA — service worker, app icons, offline shell, bottom tab bar, cross-document view transitions — deployed to Fly.io and running at footini.fly.dev.",
+        "Eleven games across 36 modes, all playable: transfer-fee guessing, career paths, a Connections-style grid, a six-degrees pathfinder, a build-your-XI drafting game, a 3×3 overlap grid, squad recall, and a relay that tours football history by whichever player you name.",
+        "A daily set with day-streaks and banked freezes for a missed day, global leaderboards, and private mini-leagues you join by share link.",
+        "An installable PWA with offline shell and service worker, deployed to Fly.io and running at footini.fly.dev.",
       ],
 
-      tech: [
-        "Python",
-        "Flask",
-        "SQLite",
-        "Vanilla JS",
-        "PWA / service worker",
-        "Wikidata SPARQL",
-        "Docker",
-        "gunicorn",
-        "Fly.io",
-        "pytest",
-      ],
+      tech: ["Python", "Flask", "SQLite", "Vanilla JS", "PWA", "Wikidata SPARQL", "Docker", "Fly.io", "pytest"],
 
       decisions: [
         {
-          title: "Difficulty had to be measured, not guessed",
-          body: "Every game shares one ladder — Sunday League, Academy Prospect, First Team, Ballon d'Or — and the rungs are defined by data rather than by my own sense of what's hard. The measure is Wikidata sitelink count: how many language Wikipedias carry a given player, which is a decent proxy for \"would a normal person recognise this name\". Each rung is a pool cut at a fame threshold. Where fame was the wrong measure, I used a different one: Overlap's rungs are set by how many players could legitimately fill a square (median 16, 13, 10, 9), and Odd One Out's by a fame floor per round. The easiest rung also changes the task rather than just the pool — Sunday League turns typing a name into tapping one of four, because recall and recognition are different difficulties, not two points on the same scale.",
+          title: "How hard is hard?",
+          body: "Every game shares one four-rung ladder, and the rungs come from data rather than my own guess at what's difficult. The measure is Wikidata sitelink count — how many language Wikipedias carry a player — which stands in nicely for \"would a normal person recognise this name\". Each rung cuts the pool at a fame threshold.\n\nWhere fame was the wrong measure I used something else. Overlap's rungs are set by how many players could legitimately fill a square (median 16, 13, 10, 9). The easiest rung also changes the task rather than just the pool: it turns typing a name into tapping one of four, because recall and recognition aren't two points on one scale.",
         },
         {
-          title: "Build XI grades you against a ceiling it never shows you",
-          body: "Each of the eleven shirts spins its own club and position, so no two games are the same puzzle. Your rating is your XI's total strength divided by the strongest XI available from your exact spins. Strength is an era-normalised Transfermarkt peak market value: rank each valuation inside that year's upper half of valuations, take a player's best-ever standing, then percentile it across the pool, so a 1990s great isn't punished for playing before fees inflated. About 2,700 of 5,200 pool players match; the rest fall back to a fame percentile. The ceiling is deliberately never displayed, and the reveal names a few strong players you missed without their ratings — otherwise the pools get memorised into a lookup table and the game is over.",
-        },
-        {
-          title: "Cross-game scores can't be added up",
-          body: "Mini-leagues were the obvious next feature and the obvious scoring rule was wrong. Overlap tops out around 1,900 and the Kit Numbers Grid at 100, so summing raw scores across games just produces the Overlap score wearing a disguise. Leagues instead award a point for everyone you beat, in each game separately — so each game contributes equally regardless of its scale, and any new daily game inherits sane scoring for free with no normalisation table to maintain.",
-        },
-        {
-          title: "A rename that had to carry the data with it",
-          body: "One game shipped as \"Immaculate Grid\", which is Sports Reference's brand, not mine. Renaming it to Overlap meant more than a string change: a 301 on the old URL, a rename_game() database migration so existing leaderboard rows followed the game rather than being orphaned, a localStorage migration so testers' streaks survived, and a permanent old-id-to-new-id map in the registry so the next rename is cheap. Mechanics in this genre are shared and that's fine; a name is a trademark.",
-        },
-        {
-          title: "Deliberately not a single-page app",
-          body: "Page changes cross-fade and the nav bars stay put, which usually implies a client-side router. This is two CSS view-transition names and one at-rule instead. A router would mean reimplementing back and forward, scroll restoration, focus management and error states to reach the same visible result. The honest cost is that navigation isn't actually faster, just smoother — the transition hides the flash. Prefetch-on-tap is the next lever if it ever feels slow.",
+          title: "You can't add the scores together",
+          body: "Mini-leagues needed a ranking, and the obvious rule was wrong. Overlap tops out near 1,900 and the Kit Numbers Grid at 100, so a cross-game total is really just the Overlap score under another name.\n\nLeagues award a point for everyone you beat, per game. Each game counts equally whatever its scale, and any new daily game inherits sane scoring with no normalisation table to maintain.",
         },
       ],
 
       notes:
-        "Each game is a self-contained package exposing a manifest and a JSON API blueprint, and every game screen renders client-side from those endpoints. The server stays a pure JSON backend so the whole thing can wrap as a native app without a rewrite, and all database access goes through named functions in one module so moving from SQLite to managed Postgres is a config change.",
+        "Each game is a self-contained package exposing a manifest and a JSON API blueprint, and screens render client-side from those endpoints. The server stays a pure JSON backend, so this can wrap as a native app later without a rewrite. All database access goes through one module, which makes the move to Postgres a config change.",
 
       status_detail:
-        "Live and playable. The name is a placeholder until a real wordmark exists, and the forward plan — new games, a shared timer component, moving off scraped data before any monetisation — lives in the repo's roadmap.",
+        "Live and playable. The name is a placeholder until there's a real wordmark. The forward plan lives in the repo roadmap.",
 
       links: [{ label: "Play it", href: "https://footini.fly.dev", primary: true }],
       repoPrivate: true,
-      repoNote: "Source is in a private repo \u2014 happy to walk through it.",
+      repoNote: "Source is in a private repo. Happy to walk through it.",
 
       shots: [
         {
           file: "footini-hub.png",
           alt: "The Footini hub, showing the game lineup grouped into shelves",
-          caption: "The hub \u2014 eleven games, grouped by how you play",
+          caption: "The hub, grouped by how you play",
         },
         {
           file: "footini-game.png",
           alt: "An Overlap daily grid: clubs and a position on the axes, nine empty cells",
-          caption: "Overlap — the daily 3\u00d73, nine guesses",
+          caption: "Overlap — the daily 3×3",
         },
         {
           file: "footini-daily.png",
           alt: "The daily page, showing the day-streak panel and today's two puzzles",
-          caption: "The daily set and the streak panel",
+          caption: "The daily set and streak panel",
         },
       ],
     },
@@ -127,43 +101,43 @@ window.SITE = {
       name: "EPL Pick'em",
       scale: "medium",
       tagline:
-        "A weekly Premier League pick game with no accounts, no passwords, and a web app that never touches the upstream API.",
+        "A weekly Premier League pick game with no accounts and no passwords, built so the site stays up when the fixture API doesn't.",
       status: { label: "Built, not deployed", tone: "built" },
 
       problem:
-        "A season-long pick game among friends dies on friction. Every one I'd played either demanded a password nobody remembers between Saturdays, or quietly broke when the free fixture API it depended on rate-limited it mid-matchday. I wanted one pick a week, no sign-up, and a site that stays up whether or not a third party is having a good day.",
+        "Season-long pick games die on friction. The ones I'd played either wanted a password nobody remembers between Saturdays, or broke mid-matchday when their free fixture API rate-limited them.",
 
       built: [
-        "One pick a week: choose a team to win and predict the scoreline. A win scores 1, the right margin of victory adds 1, an exact scoreline adds another — three a week at most. Each of the 20 clubs is usable once per 20-week cycle and the pool resets at week 21, so saving Arsenal for a kind fixture is a real decision. Missing a pick scores nothing but doesn't consume a team.",
-        "Private leagues, global leaderboards, a survivor mode, Champions League support, and an admin page for syncing fixtures and triggering scoring.",
-        "No login anywhere — an email address and a session cookie. Flask with SQLAlchemy over SQLite, a pytest suite covering the scoring maths and the gameweek and eligibility logic, and a Dockerfile plus gunicorn config ready for deployment.",
+        "One pick a week: choose a team to win, predict the scoreline. A win scores 1, the right margin adds 1, an exact scoreline adds another. Each club is usable once per 20-week cycle, so saving Arsenal for a kind fixture is a real decision.",
+        "Private leagues, global leaderboards, a survivor mode and Champions League support.",
+        "No login at all — an email address and a session cookie. Flask over SQLAlchemy, with a pytest suite covering the scoring maths and the eligibility logic.",
       ],
 
-      tech: ["Python", "Flask", "SQLAlchemy", "SQLite", "football-data.org API", "pytest", "Docker", "gunicorn"],
+      tech: ["Python", "Flask", "SQLAlchemy", "SQLite", "football-data.org", "pytest", "Docker"],
 
       decisions: [
         {
-          title: "The web app never calls the API",
-          body: "The free football-data.org tier allows ten requests a minute, which is plenty for a scheduled job and nowhere near enough for a web app serving a matchday crowd. So the Flask app only ever reads the local database, and a separate command-line script does all the fetching: pull teams, upsert fixtures and results, score anything newly finished. It runs daily from cron and hourly on matchdays. The app can't be rate-limited into a 500, and it keeps serving a sensible page when the upstream feed is down — it just shows slightly stale scores.",
+          title: "The app never calls the API",
+          body: "The free football-data.org tier allows ten requests a minute. Fine for a cron job, hopeless for a web app on a matchday. So the Flask app only reads the local database, and a separate script does all the fetching: pull teams, upsert fixtures and results, score anything newly finished. Daily normally, hourly on matchdays.\n\nThe app can't be rate-limited into a 500, and it still serves a sensible page when the upstream feed is down. It just shows slightly stale scores.",
         },
         {
-          title: "The scoring rule I documented instead of quietly shipping",
-          body: "The margin-of-victory bonus compares the goal difference you predicted with the actual goal difference, not the scoreline. Pick Arsenal and predict 2–1, and a 3–2 win still earns the margin bonus — both are +1. That may or may not be what \"correct margin\" should mean, and I couldn't settle it from the rules alone, so it's written up in the scoring module's docstring and called out in the README as an assumption to revisit rather than left for someone to discover from a confusing score.",
+          title: "A scoring rule I'm still not sure about",
+          body: "The margin bonus compares predicted goal difference against actual goal difference, not the scoreline. Pick Arsenal and predict 2–1, and a 3–2 win still earns it. I couldn't settle from the rules whether that's what \"correct margin\" should mean, so it's documented in the scoring module and flagged in the README as an assumption to revisit, rather than left for someone to discover from a confusing score.",
         },
       ],
 
       status_detail:
-        "Built and tested. Fly.io config, Dockerfile and volume instructions are written but nothing is deployed, and fixture syncing is still a button on the admin page rather than a scheduled job.",
+        "Built and tested. Fly.io config and Dockerfile are written but nothing is deployed, and fixture syncing is still a button on the admin page.",
 
       links: [],
       repoPrivate: true,
-      repoNote: "Source is in a private repo \u2014 happy to walk through it.",
+      repoNote: "Source is in a private repo. Happy to walk through it.",
 
       shots: [
         {
           file: "pickem-home.png",
           alt: "The Pick'em landing page: join a league or create one",
-          caption: "No sign-up \u2014 join a league or start one",
+          caption: "No sign-up — join a league or start one",
         },
         {
           file: "pickem-pick.png",
@@ -182,29 +156,29 @@ window.SITE = {
       status: { label: "In progress", tone: "progress" },
 
       problem:
-        "Kalshi lists yes/no contracts on Premier League matches — the result, the total goals, the spread. Sometimes the price looks wrong. The hard part isn't building a model that disagrees with a market; any model will do that. It's working out whether the disagreement is signal, and proving it on paper before risking anything.",
+        "Kalshi lists yes/no contracts on Premier League matches. Sometimes the price looks wrong. Building a model that disagrees with a market is easy; working out whether the disagreement is signal is the actual problem.",
 
       built: [
-        "A two-stage Poisson scoring-rate model — team ratings from expected goals, then per-fixture multipliers — fed into a Dixon-Coles score matrix that produces fair probabilities for match result, over/under and spread markets.",
-        "Expected-goals ingestion from Understat with disk caching, a rate-limited client for Kalshi's public market-data and orderbook endpoints, automatic mapping of market tickers onto fixtures, and an edge scanner that logs every model-versus-market disagreement.",
-        "A paper tracker that promotes qualifying edges to paper positions, snapshots closing prices, settles finished fixtures and reports the book with closing-line value. Plus an HTML dashboard and cron entry points for the daily routine.",
+        "A two-stage Poisson model — team ratings from expected goals, then per-fixture multipliers — feeding a Dixon-Coles score matrix that prices result, over/under and spread markets.",
+        "Expected-goals ingestion from Understat, a rate-limited client for Kalshi's public orderbook endpoints, automatic ticker-to-fixture mapping, and a scanner that logs every model-versus-market disagreement.",
+        "A paper tracker that promotes qualifying edges, snapshots closing prices, settles finished fixtures and reports closing-line value. Plus an interactive tuning dashboard and cron entry points.",
       ],
 
-      tech: ["Python", "SQLite", "Dixon-Coles / Poisson", "Understat", "Kalshi trade-api v2", "pytest", "ruff"],
+      tech: ["Python", "SQLite", "Dixon-Coles", "Understat", "Kalshi trade-api", "pytest"],
 
       decisions: [
         {
-          title: "Paper-trade first, and report the backtest honestly",
-          body: "Every flagged edge is logged with a liquidity tier and a closing-price snapshot, so the model gets scored on closing-line value rather than on whether a few bets happened to land. The backtest is written up including the parts that don't flatter it: over 320 matches it scored a Brier of 0.633 against a naive baseline's 0.657 — real signal, but modest. Underdogs and coin-flips are well calibrated. Home favourites are overconfident: at a predicted 0.64 the actual rate was 0.57. Draws come in under-predicted, and totals run about 12% hot. Those four lines are a to-do list for the calibration pass, which is more useful than a single accuracy number.",
+          title: "Score the model before trusting it",
+          body: "Every flagged edge is logged with a liquidity tier and a closing-price snapshot, so the model gets judged on closing-line value rather than on whether a few bets landed.\n\nThe backtest write-up includes the parts that don't flatter it. Over 320 matches it scored a Brier of 0.633 against a naive baseline's 0.657 — real signal, but modest. Underdogs and coin-flips are well calibrated. Home favourites are overconfident: at a predicted 0.64 the actual rate was 0.57. Draws come in under-predicted and totals run about 12% hot. That's a to-do list for the calibration pass, which is more use than one accuracy number.",
         },
         {
-          title: "An edge you can't fill isn't an edge",
-          body: "Markets are tiered by spread and resting size — deep, ok, thin, no book — and the tier is recorded with every logged edge so stake sizing can be weighted by how fillable the position actually is. The Kelly fraction is also still set to full in the config, with a written warning not to act on it: full Kelly asks for 40% of the bankroll on a 25-point edge, which is a sizing bug waiting to happen rather than a recommendation.",
+          title: "An edge you can't fill",
+          body: "Markets are tiered by spread and resting size, and the tier is recorded with every logged edge so stakes can be weighted by how fillable a position actually is. The Kelly fraction is also still set to full in the config with a written warning not to act on it: full Kelly asks for 40% of the bankroll on a 25-point edge, which is a sizing bug in waiting rather than a recommendation.",
         },
       ],
 
       status_detail:
-        "In progress, and genuinely unfinished. The model, Kalshi integration, edge scanner, paper tracker and cron routines all work; reporting is partly built, and the calibration pass is waiting on a few weeks of settled paper bets. Known gaps are documented rather than hidden: Champions League markets need an expected-goals source Understat doesn't carry, a possession multiplier is built but switched off until there's data for it, and postponement detection is a 36-hour heuristic because the feed has no postponed flag.",
+        "Genuinely unfinished. Model, Kalshi integration, scanner, paper tracker and cron routines all work; reporting is partly built and the calibration pass is waiting on more settled bets. Known gaps are documented rather than hidden: Champions League markets need an xG source Understat doesn't carry, a possession multiplier is built but switched off until there's data for it, and postponement detection is a 36-hour heuristic.",
 
       links: [],
       repoPrivate: true,
@@ -213,7 +187,7 @@ window.SITE = {
         {
           file: "kalshi-dashboard.png",
           alt: "The tuning playground: model parameter sliders beside Brier score, goals bias and a per-gameweek table",
-          caption: "The tuning playground \u2014 drag a parameter, every number refits",
+          caption: "Drag a parameter, every number refits",
         },
       ],
     },
@@ -223,33 +197,33 @@ window.SITE = {
       name: "Premier League analytics",
       scale: "compact",
       tagline:
-        "A match and player data pipeline into DuckDB with a Streamlit exploration tool — shot maps, expected goals and pressing metrics, no baked-in conclusions.",
+        "A match and player pipeline into DuckDB with a Streamlit exploration tool — shot maps, expected goals and pressing metrics.",
       status: { label: "Working", tone: "live" },
 
       problem:
-        "Public football stats sites answer the questions they chose in advance. I wanted to ask my own — about pressing, transitions, chance quality, and how Arsenal's season actually looked underneath the results — which meant owning the data rather than reading someone else's dashboard. The charts are deliberately exploratory: no hypothesis baked into the layout.",
+        "Public stats sites answer the questions they chose in advance. I wanted to ask my own about pressing, transitions and chance quality, which meant owning the data rather than reading someone else's dashboard.",
 
       built: [
-        "An ingest pipeline pulling match and player data plus shot-level detail into a local DuckDB warehouse, with name reconciliation across two sources that spell players and clubs differently.",
-        "Derived metrics computed rather than scraped — PPDA, pressing and transition measures — and a shared charting layer including pitch plots for shot maps.",
-        "A Streamlit app for interactive exploration, with metrics grouped and colour-coded by category (overall, offence, chance creation, pressing, transition) instead of one chart at a time, plus static Plotly exports for sharing a single chart.",
+        "An ingest pipeline pulling match, player and shot-level data into a local DuckDB warehouse, with name reconciliation across two sources that spell players and clubs differently.",
+        "Derived metrics computed rather than scraped — PPDA, pressing, transition — and a shared charting layer including pitch plots.",
+        "A Streamlit app with metrics grouped and colour-coded by category instead of one chart at a time, plus static Plotly exports.",
       ],
 
-      tech: ["Python", "DuckDB", "Streamlit", "Plotly", "FotMob API", "Understat"],
+      tech: ["Python", "DuckDB", "Streamlit", "Plotly", "FotMob", "Understat"],
 
       decisions: [
         {
-          title: "The primary data source blocked me, so I swapped it out",
-          body: "This started on FBref and FBref's bot wall ended that. Because the scrapers were already isolated behind their own module, pivoting the pipeline to FotMob's unofficial JSON API plus Understat didn't touch the database schema, the metrics or the charts — the ingest layer changed and nothing downstream noticed. That isolation wasn't foresight about being blocked specifically; it just happened to be where the seam belonged.",
+          title: "FBref blocked me",
+          body: "This started on FBref and FBref's bot wall ended that. Because the scrapers were already isolated behind their own module, moving the pipeline to FotMob plus Understat didn't touch the schema, the metrics or the charts. That wasn't foresight about getting blocked; the seam just happened to be in the right place.",
         },
         {
-          title: "Ingest checkpoints instead of running in one transaction",
-          body: "FotMob resets connections under sustained sequential requests, and losing a whole season's scraping to one dropped socket at match 340 is not acceptable. So progress flushes to DuckDB every ten matches, a single match that fails after retries is skipped rather than aborting the run, finished matches are cached to disk and never refetched, and writes are idempotent — so re-running the same command is always safe. The cache also distinguishes what goes stale: a finished match is final, but Understat's season aggregates will silently serve last week's numbers forever without an explicit refresh flag.",
+          title: "Checkpoint every ten matches",
+          body: "FotMob resets connections under sustained sequential requests, and losing a season's scraping to one dropped socket at match 340 isn't acceptable. Progress flushes to DuckDB every ten matches, a match that fails after retries is skipped rather than aborting the run, finished matches are cached and never refetched, and writes are idempotent — so re-running is always safe.\n\nThe cache also distinguishes what goes stale. A finished match is final. Understat's season aggregates will quietly serve last week's numbers forever without an explicit refresh.",
         },
       ],
 
       status_detail:
-        "Pipeline and dashboard both built and working, with a populated database. Refreshing is manual on purpose — there's no scheduled scraping, I pull during international breaks.",
+        "Pipeline and dashboard both working against a populated database. Refreshing is manual on purpose — no scheduled scraping, I pull during international breaks.",
 
       links: [],
       repoPrivate: true,
@@ -258,7 +232,7 @@ window.SITE = {
         {
           file: "arsenal-shotmap.png",
           alt: "A shot map on a pitch outline, marker size scaled by expected goals, goals in red",
-          caption: "671 shots, sized by xG \u2014 drawn from the local warehouse",
+          caption: "671 shots, sized by xG, from the local warehouse",
         },
         {
           file: "arsenal-dashboard.png",
@@ -273,33 +247,29 @@ window.SITE = {
       name: "Polish coach",
       scale: "compact",
       tagline:
-        "A generator that turns a YAML lesson script into a Pimsleur-style audio lesson, built because I'm going to Poland next summer.",
+        "Turns a YAML lesson script into a Pimsleur-style audio lesson. Built because I'm going to Poland next summer.",
       status: { label: "Working", tone: "live" },
 
       problem:
-        "Pimsleur's method works — short prompts, timed silences you speak into, spaced review — but you can't write your own lessons, and the phrases I need for a trip aren't the phrases in lesson one. I wanted the format with my own content, which meant building the thing that assembles the audio.",
+        "Pimsleur's method works — short prompts, timed silences you speak into, spaced review — but you can't write your own lessons, and the phrases I need for a trip aren't the phrases in lesson one.",
 
       built: [
-        "A lesson compiler: a YAML script of steps becomes a single MP3 with an English narrator, native Polish voices and timed pauses, plus a timestamped transcript. Step types cover teaching a phrase, recall prompts, backward build-up of long phrases, and dialogue turns where you speak first.",
-        "A local English-to-Polish lookup page with play buttons — male voice, female voice, slow, copy — for the phrases that come up while packing.",
-        "A checker that round-trips every phrase in a lesson through machine translation in both directions to catch typos and wrong words before they end up in audio I'll practise for a week.",
+        "A lesson compiler: a YAML script of steps becomes one MP3 with an English narrator, native Polish voices and timed pauses, plus a timestamped transcript. Step types cover teaching a phrase, recall prompts, backward build-up of long phrases, and dialogue turns.",
+        "A local English-to-Polish lookup page with play buttons, for the phrases that come up while packing.",
+        "A checker that round-trips every phrase through machine translation both ways, to catch typos before they end up in audio I'll practise for a week.",
       ],
 
       tech: ["Python", "edge-tts", "deep-translator", "ffmpeg", "YAML"],
 
       decisions: [
         {
-          title: "Pause length is computed from the phrase",
-          body: "A fixed three-second gap is far too long after \"tak\" and nowhere near long enough for a full sentence, and getting it wrong is what makes a generated lesson feel unusable. Each silence is the spoken phrase's own length times a factor, plus padding — both tunable at the top of the lesson file, so if the pauses feel tight you change two numbers and rebuild rather than hand-editing every step.",
-        },
-        {
-          title: "Caching per phrase, and a fake mode for timing",
-          body: "Speech is synthesised per phrase and cached, so editing one line re-synthesises one line instead of the whole lesson. There's also a mode that builds the lesson with beeps instead of speech, which makes the pacing testable in seconds with no network — the thing you actually iterate on is the rhythm, not the voices.",
+          title: "Pauses sized to the phrase",
+          body: "A fixed three-second gap is far too long after \"tak\" and nowhere near enough for a sentence, and getting that wrong is what makes a generated lesson unusable. Each silence is the spoken phrase's own length times a factor, plus padding, both tunable at the top of the lesson file.\n\nSpeech is cached per phrase, so editing one line re-synthesises one line. There's also a mode that builds the lesson with beeps instead of speech, which makes pacing testable in seconds with no network — the thing you iterate on is the rhythm, not the voices.",
         },
       ],
 
       status_detail:
-        "Working, with the first lesson built. Both the speech and translation routes are unofficial free services, so the README documents what to swap and roughly how much code it costs if either one breaks. The checker is also explicit about its limit: it catches typos and wrong words, and it cannot prove that case endings or formal address are right.",
+        "Working, first lesson built. Both the speech and translation routes are unofficial free services, so the README documents what to swap if either breaks. The checker is explicit about its limit: it catches typos and wrong words, and can't prove case endings or formal address are right.",
 
       links: [],
       repoPrivate: true,
@@ -307,7 +277,7 @@ window.SITE = {
       shots: [
         {
           file: "polish-lesson.png",
-          alt: "A Polish coach lesson script and its generated transcript",
+          alt: "A Polish coach lesson script beside its generated transcript",
           caption: "A lesson script and its transcript",
         },
       ],

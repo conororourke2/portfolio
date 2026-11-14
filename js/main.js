@@ -32,9 +32,18 @@
     return node;
   }
 
+  // Accepts a string or an array of strings. A blank line inside a string
+  // starts a new paragraph, so long copy stays readable in the data file.
   function paragraphs(value) {
     var list = Array.isArray(value) ? value : [value];
-    return list.filter(Boolean).map(function (t) { return el("p", { text: t }); });
+    var out = [];
+    list.filter(Boolean).forEach(function (chunk) {
+      String(chunk).split(/\n\s*\n/).forEach(function (part) {
+        var text = part.trim();
+        if (text) out.push(el("p", { text: text }));
+      });
+    });
+    return out;
   }
 
   function isPlaceholder(href) {
