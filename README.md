@@ -122,12 +122,12 @@ Free, and it serves straight from the repo — there's nothing to build.
 `conororourke2.github.io` if you'd rather have the shorter URL. Don't let
 GitHub add a README — this folder already has one.
 
-**2. Push this folder.**
+**2. Push this folder.** It's already a git repo with one commit on `main`, so
+this is just adding the remote and pushing. (If you've edited anything since,
+commit that first.)
 
 ```bash
 cd ~/Claude/portfolio
-git add -A
-git commit -m "Portfolio site"
 git remote add origin https://github.com/conororourke2/portfolio.git
 git push -u origin main
 ```
