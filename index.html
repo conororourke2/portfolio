@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Conor O'Rourke — sales engineer, and a builder who ships</title>
+<meta name="description" content="Conor O'Rourke, Minneapolis. Sales engineer at Keyence and a builder of football data products — a deployed mini-game hub, a Dixon-Coles match model, an analytics pipeline.">
+
+<meta property="og:title" content="Conor O'Rourke — sales engineer, and a builder who ships">
+<meta property="og:description" content="Sales engineer at Keyence. Builder of football data products, shipped end to end.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="topband">
+  <div class="topband__inner">
+    <span class="topband__name" data-site="name-small"></span>
+    <nav class="topband__nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" aria-labelledby="hero-name">
+    <h1 class="hero__name" id="hero-name" data-site="name"></h1>
+    <p class="hero__positioning" data-site="positioning"></p>
+    <div class="scale" role="presentation"></div>
+    <div class="hero__standfirst" data-site="standfirst"></div>
+    <ul class="linkrow" data-site="links" aria-label="Contact and profiles"></ul>
+  </section>
+
+  <!-- ===================== WORK ===================== -->
+  <section id="work" aria-labelledby="work-h">
+    <div class="sectionhead">
+      <h2 id="work-h">Work</h2>
+      <p>Five projects, nobody's spec but mine. Each one starts with a question I
+        couldn't answer and ends with something that runs.</p>
+    </div>
+    <div id="projects"></div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="about" aria-labelledby="about-h">
+    <div class="sectionhead">
+      <h2 id="about-h">About</h2>
+    </div>
+    <div class="prose prose--about" data-site="about"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p data-site="footname"></p>
+  <ul class="linkrow linkrow--foot" data-site="links" aria-label="Contact and profiles"></ul>
+</footer>
+
+<noscript>
+  <section class="noscript">
+    <h2>Conor O'Rourke</h2>
+    <p>This page builds its content with JavaScript, which is switched off in
+      your browser. The short version: I'm a sales engineer at Keyence in
+      Minneapolis with a biomedical engineering degree, and I build football
+      data products on the side — a deployed mini-game hub at
+      <a href="https://footini.fly.dev">footini.fly.dev</a>, a Dixon-Coles
+      match model priced against prediction markets, and a Premier League
+      analytics pipeline.</p>
+    <p>Reach me at <a href="https://github.com/conororourke2">github.com/conororourke2</a>.</p>
+  </section>
+</noscript>
+
+<script src="data/projects.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
