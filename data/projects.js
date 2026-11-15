@@ -8,9 +8,9 @@
 window.SITE = {
   name: "Conor O'Rourke",
 
-  /* The hero line. One idea. Don't add <br> — the browser handles wrapping. */
-  positioning:
-    "I sell microscopes to engineers, and build football data products on my own time.",
+  /* Optional hero line. Leave it empty and the name carries the hero on its
+     own; fill it in and it becomes the big type instead. */
+  positioning: "",
 
   /* The quieter lines under the hero rule. One string per line. */
   standfirst: [

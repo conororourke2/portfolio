@@ -59,8 +59,17 @@
       n.textContent = SITE.name;
     });
 
+    // No positioning line: drop the element and let the name carry the hero.
     var pos = document.querySelector('[data-site="positioning"]');
-    if (pos) pos.textContent = SITE.positioning;
+    if (pos) {
+      if (SITE.positioning) {
+        pos.textContent = SITE.positioning;
+      } else {
+        pos.remove();
+        var hero = document.querySelector(".hero");
+        if (hero) hero.classList.add("hero--nameled");
+      }
+    }
 
     var stand = document.querySelector('[data-site="standfirst"]');
     if (stand) paragraphs(SITE.standfirst).forEach(function (p) { stand.appendChild(p); });
