@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+
+<title>Conor O'Rourke — sales engineer, and a builder who ships</title>
+<meta name="description" content="Conor O'Rourke, Minneapolis. Sales engineer at Keyence and a builder of football data products — a deployed mini-game hub, a Dixon-Coles match model, an analytics pipeline.">
+
+<meta property="og:title" content="Conor O'Rourke — sales engineer, and a builder who ships">
+<meta property="og:description" content="Sales engineer at Keyence. Builder of football data products, shipped end to end.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&amp;display=swap">
+<style>
+/* ===========================================================================
+   Conor O'Rourke — portfolio
+   All visual design lives in this file. Content lives in data/projects.js.
+
+   The organising idea is the bench: the five projects sit side by side in
+   one band and exactly one seat is open at a time. Hovering (or focusing) a
+   closed seat opens it and closes the last one; clicking opens the full
+   write-up on top of the page. On phones and other touch screens the bench
+   becomes a grid of cards with the preview already showing, and a tap opens
+   the write-up. js/main.js decides which of the two the section gets.
+
+   One typeface, Archivo, in two widths: condensed for names and headings,
+   normal for everything else. One accent, a chrome yellow, used only as a
+   surface — the highlighter under an open project's name, the focus halo.
+   =========================================================================== */
+
+/* ---------------------------------------------------------------- tokens -- */
+:root {
+  --paper:     #f4f4ef;   /* the page */
+  --panel:     #ffffff;   /* an open seat, the write-up */
+  --seat:      #e9e9e2;   /* a closed seat */
+  --seat-edge: #dcdcd3;
+  --ink:       #141c33;   /* navy-black: sits with the navy in the screenshots */
+  --ink-2:     #4b5670;
+  --ink-3:     #7b849b;
+  --line:      #d9d9d0;
+  --ball:      #f7c948;   /* the one accent; a surface, not a text colour */
+  --live:      #1b7f4a;
+  --progress:  #c17a0f;
+  --built:     #7b849b;
+  --backdrop:  rgba(20, 28, 51, 0.55);
+
+  --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --page: 1200px;
+  --gutter: clamp(1.1rem, 4.5vw, 3.5rem);
+  --measure: 62ch;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:     #0e1322;
+    --panel:     #171e33;
+    --seat:      #121829;
+    --seat-edge: #1c2439;
+    --ink:       #eef0f6;
+    --ink-2:     #aeb5c9;
+    --ink-3:     #7e869d;
+    --line:      #27304a;
+    --ball:      #f7c948;
+    --live:      #43c47c;
+    --progress:  #e3a02a;
+    --built:     #8891a8;
+    --backdrop:  rgba(0, 0, 0, 0.62);
+  }
+}
+
+/* ------------------------------------------------------------------ reset -- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
+  scrollbar-gutter: stable;
+}
+
+/* while the write-up is open the page behind it must not scroll */
+html.has-detail { overflow: hidden; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+h1, h2, h3, h4 { margin: 0; line-height: 1.1; text-wrap: balance; }
+
+p { margin: 0 0 0.9em; }
+p:last-child { margin-bottom: 0; }
+
+ul { margin: 0; padding: 0; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+button { font: inherit; color: inherit; }
+
+/* the condensed voice — names and headings */
+.display {
+  font-stretch: 76%;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+  line-height: 0.98;
+}
+
+/* focus: a yellow halo with an ink line inside it, visible on any surface */
+:focus-visible {
+  outline: 3px solid var(--ball);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.7em 1.1em;
+  text-decoration: none;
+}
+.skip:focus { left: 0; }
+
+/* ----------------------------------------------------------------- shell -- */
+main > section,
+.top__inner,
+.foot {
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* -------------------------------------------------------------------- top -- */
+.top__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.1rem;
+}
+
+.top__name {
+  font-stretch: 80%;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.top__nav { display: flex; gap: 1.5rem; }
+
+.top__nav a {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.top__nav a:hover { color: var(--ink); text-decoration: underline; }
+
+/* ------------------------------------------------------------------- hero -- */
+.hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2rem, 5vw, 3.5rem); }
+
+/* The name is the hero. There is no tagline on purpose. */
+.hero__name {
+  font-size: clamp(3.4rem, 10vw, 8.25rem);
+  font-stretch: 72%;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  margin-left: -0.03em;        /* optical: pull the C out to the margin */
+}
+
+/* Only rendered if data/projects.js has a positioning line. */
+.hero__positioning {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-stretch: 86%;
+  font-weight: 500;
+  line-height: 1.15;
+  max-width: 26ch;
+  margin: 1.25rem 0 0;
+}
+
+.hero__standfirst {
+  margin-top: clamp(1.5rem, 3.5vw, 2.25rem);
+  max-width: 52ch;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hero__standfirst p { margin-bottom: 0.4em; }
+.hero__standfirst p:first-child { color: var(--ink); }
+
+/* --------------------------------------------------------------- link row -- */
+.links {
+  list-style: none;
+  margin: clamp(1.5rem, 3.5vw, 2.25rem) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+}
+
+.links a {
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.5em 1.05em;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+}
+.links a:hover { background: var(--ink); color: var(--paper); }
+
+/* An unfilled link is text, never a clickable dead URL, and it looks
+   unfinished so it doesn't get shipped by accident. */
+.links__ph {
+  display: inline-block;
+  font-size: 0.9375rem;
+  padding: 0.5em 1.05em;
+  border: 1px dashed var(--ink-3);
+  border-radius: 999px;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------ section head -- */
+.work__head,
+.about > h2 {
+  padding-top: clamp(1.5rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.work__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.work__head h2,
+.about > h2 {
+  font-size: 2.25rem;
+  font-stretch: 76%;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+}
+
+.work__hint { font-size: 0.9375rem; color: var(--ink-3); margin: 0; }
+.hint--open, .hint--cards { display: none; }
+.work--open  .hint--open  { display: inline; }
+.work--cards .hint--cards { display: inline; }
+
+/* ----------------------------------------------------------------- status -- */
+/* A dot and a word. The statuses are deliberately honest, so they stay
+   visible everywhere a project is named. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.status::before {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--built);
+  flex: none;
+}
+.status--live::before     { background: var(--live); }
+.status--progress::before { background: var(--progress); }
+
+/* ================================================================ the bench */
+/* Shared by both layouts. --n is set by js/main.js to the number of
+   projects so the open-seat maths below still works if one is added. */
+.bench {
+  --n: 5;
+  --gap: 0.5rem;
+  --grow: 3.1;              /* an open seat is worth this many closed ones */
+  --pad: 1.15rem;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: var(--pad);
+}
+
+.panel__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.panel__name {
+  font-size: 1.75rem;
+  font-stretch: 76%;
+  font-weight: 620;
+  letter-spacing: -0.012em;
+  line-height: 0.98;
+}
+
+/* The link is the whole seat. Its ::after stretches over the panel so the
+   whole thing is clickable, while the accessible name stays the project's. */
+.panel__link {
+  text-decoration: none;
+  /* the highlighter — painted when the seat is open or hovered */
+  background-image: linear-gradient(transparent 58%, var(--ball) 58%, var(--ball) 94%, transparent 94%);
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 260ms var(--ease);
+}
+.panel__link::after { content: ""; position: absolute; inset: 0; }
+.panel__link:focus-visible { outline: none; }
+
+.panel:hover .panel__link,
+.panel.is-active .panel__link { background-size: 100% 100%; }
+
+.panel:has(.panel__link:focus-visible) {
+  outline: 3px solid var(--ball);
+  outline-offset: 3px;
+}
+@supports not selector(:has(a)) {
+  .panel:focus-within { outline: 3px solid var(--ball); outline-offset: 3px; }
+}
+
+.panel__preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel__tagline {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.panel__shot { margin: 0; }
+.panel__shot img {
+  width: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--seat);
+}
+
+.panel__foot { display: flex; flex-direction: column; gap: 0.8rem; }
+
+.panel__label {
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  margin: 0 0 0.25rem;
+}
+
+.panel__decisions ul { list-style: none; }
+.panel__decisions li {
+  font-stretch: 84%;
+  font-weight: 560;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  padding: 0.32rem 0;
+  border-top: 1px solid var(--line);
+}
+.panel__decisions li:last-child { border-bottom: 1px solid var(--line); }
+
+.panel__tech {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.panel__more {
+  align-self: flex-start;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--ball);
+  text-underline-offset: 0.22em;
+}
+
+/* --------------------------------------------- layout A: cards (touch) ---- */
+/* The default. Every card shows its preview; a tap opens the write-up. */
+.work--cards .bench {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
+
+.work--cards .panel--featured { grid-column: 1 / -1; }
+
+.work--cards .panel__preview { margin-top: 1rem; gap: 1rem; }
+
+.work--cards .panel__shot img { aspect-ratio: 16 / 9; }
+
+/* with two columns the lead card runs its screenshot beside the words */
+@media (min-width: 40rem) {
+  .work--cards .panel--featured .panel__preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas:
+      "tagline shot"
+      "foot    shot";
+    column-gap: 1.5rem;
+    align-content: start;
+  }
+  .work--cards .panel--featured .panel__tagline { grid-area: tagline; }
+  .work--cards .panel--featured .panel__shot    { grid-area: shot; }
+  .work--cards .panel--featured .panel__foot    { grid-area: foot; }
+  .work--cards .panel--featured .panel__shot img { aspect-ratio: auto; height: 100%; }
+}
+
+/* ------------------------------------------- layout B: the open bench ----- */
+/* Only for hover-capable, fine-pointer, wide screens (see js/main.js). */
+.work--open .bench {
+  display: flex;
+  gap: var(--gap);
+  height: 29rem;
+  container-type: inline-size;
+}
+
+.work--open .panel {
+  flex: 1 1 0;
+  overflow: hidden;
+  background: var(--seat);
+  border-color: var(--seat-edge);
+  transition:
+    flex-grow 520ms var(--ease),
+    background-color 300ms var(--ease),
+    border-color 300ms var(--ease);
+}
+
+.work--open .panel.is-active {
+  flex-grow: var(--grow);
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+/* A closed seat lightens a touch while the open one hands over to it. */
+.work--open .panel:not(.is-active):hover { background: var(--panel); }
+
+/* The preview is laid out at its final width from the start, so the text
+   doesn't reflow while the seat is still growing; the seat clips it until
+   it has room. It fades in after the seat has opened and out before it
+   closes, so you never see the words squashed. */
+.work--open .panel__preview {
+  flex: 1 1 auto;
+  margin-top: 0.9rem;
+  /* Every seat's padding and border is inflexible, not just the open one's,
+     so all n of them come out of the free space before it is shared. */
+  width: calc(
+    (100cqw - (var(--n) - 1) * var(--gap) - var(--n) * (2 * var(--pad) + 2px))
+    * var(--grow) / (var(--n) - 1 + var(--grow))
+  );
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 140ms ease, visibility 0s linear 140ms;
+}
+.work--open .panel.is-active .panel__preview {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 320ms ease 220ms, visibility 0s linear 0s;
+}
+
+.work--open .panel__tagline { font-size: 1.125rem; }
+
+/* screenshot fills whatever is left between the tagline and the foot;
+   a project with no screenshot just has clear space there instead */
+.work--open .panel__shot {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 1rem 0;
+}
+.work--open .panel__shot img { height: 100%; }
+
+.work--open .panel__foot { margin-top: auto; }
+
+/* =============================================================== the write-up */
+.detail {
+  border: 0;
+  padding: 0;
+  margin: auto;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: var(--panel);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.detail::backdrop {
+  background: rgba(20, 28, 51, 0.55);
+}
+
+@media (min-width: 52rem) {
+  .detail {
+    width: min(calc(100% - 3rem), 76rem);
+    height: auto;
+    max-height: calc(100dvh - 3rem);
+    border-radius: 12px;
+    border: 1px solid var(--line);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .detail::backdrop { background: rgba(0, 0, 0, 0.62); }
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .detail::backdrop {
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+  }
+}
+
+/* arrives as a lift, leaves instantly */
+.detail[open] { animation: detail-in 280ms var(--ease); }
+.detail[open]::backdrop { animation: backdrop-in 280ms ease; }
+
+@keyframes detail-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* close button rides along the top of the scroll */
+.detail__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  pointer-events: none;
+}
+
+.detail__close {
+  pointer-events: auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 150ms ease;
+}
+.detail__close:hover { background: var(--ball); color: #141c33; border-color: transparent; }
+.detail__close svg { width: 1.1rem; height: 1.1rem; }
+
+.case {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem);
+  margin-top: -1.5rem;          /* tuck up under the (transparent) close bar */
+}
+
+.case__head { max-width: 40rem; }
+
+.case__name {
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-stretch: 74%;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  outline: none;                 /* focused on open; the halo would be noise */
+  margin-top: 0.75rem;
+}
+
+.case__tagline {
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+  margin-top: 1rem;
+  text-wrap: pretty;
+}
+
+.case__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 56rem) {
+  .case__grid {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+  .case__side { position: sticky; top: 3.75rem; }
+}
+
+/* --- the side column: the facts --------------------------------------- */
+.case__side { display: grid; gap: 1.5rem; }
+
+.fact { padding-top: 0.9rem; border-top: 1px solid var(--line); }
+.fact h3 {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-bottom: 0.5rem;
+}
+.fact p { font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
+.fact .status { margin-bottom: 0.5rem; }
+
+.tech {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.tech li {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  background: var(--seat);
+  border-radius: 3px;
+  padding: 0.3em 0.6em;
+}
+
+.fact__links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+
+.cta {
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 6px;
+  padding: 0.6em 1.15em;
+}
+.cta:hover { background: var(--ball); color: #141c33; }
+
+@media (prefers-color-scheme: dark) {
+  .cta { color: #0e1322; background: var(--ball); }
+  .cta:hover { background: #fff; }
+}
+
+.fact__link { font-size: 0.9375rem; }
+
+.private { font-size: 0.9375rem; color: var(--ink-3); }
+
+/* --- the main column: the writing ------------------------------------- */
+.case__main { display: grid; gap: clamp(1.75rem, 3vw, 2.5rem); min-width: 0; }
+
+.case__main h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 0.6rem;
+}
+
+.prose { max-width: var(--measure); }
+.prose p + p { margin-top: 0.8em; }
+.prose ul { padding-left: 1.1rem; }
+.prose li { margin-bottom: 0.55em; }
+.prose li::marker { color: var(--ink-3); }
+
+/* decisions are the meat of a write-up, so they are set open, each with a
+   heading in the condensed voice */
+.decision + .decision { margin-top: 1.5rem; }
+.decision h4 {
+  font-size: 1.5rem;
+  font-stretch: 78%;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.5rem;
+}
+
+/* --- screenshots --------------------------------------------------------- */
+.shots { display: grid; gap: 1rem; }
+.shots .shot { margin: 0; }
+.shots .shot img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--seat);
+}
+.shots figcaption { font-size: 0.875rem; color: var(--ink-3); margin-top: 0.45rem; }
+
+@media (min-width: 40rem) {
+  .shots { grid-template-columns: 1fr 1fr; }
+  .shots .shot:first-child { grid-column: 1 / -1; }
+  .shots .shot:not(:first-child) img { aspect-ratio: 4 / 3; object-fit: cover; object-position: left top; }
+}
+
+/* a slot with no file yet says what it is for and what to name the file */
+.shot__empty {
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  background: var(--seat);
+  min-height: 11rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1.25rem;
+}
+.shot__empty b { font-weight: 600; color: var(--ink-2); }
+.shot__empty span { font-size: 0.875rem; color: var(--ink-3); }
+
+/* --- previous / next ------------------------------------------------------ */
+.case__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.case__nav a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-decoration: none;
+  max-width: 48%;
+}
+.case__nav a:last-child { text-align: right; margin-left: auto; }
+.case__nav small { font-size: 0.8125rem; color: var(--ink-3); }
+.case__nav strong {
+  font-stretch: 78%;
+  font-weight: 620;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.case__nav a:hover strong { text-decoration: underline; text-decoration-color: var(--ball); text-decoration-thickness: 3px; }
+
+/* ------------------------------------------------------------------ about -- */
+.about { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+.about > h2 { margin-bottom: 1.25rem; }
+.about__prose { max-width: var(--measure); font-size: 1.125rem; }
+.about__prose p { margin-bottom: 1em; }
+
+/* ----------------------------------------------------------------- footer -- */
+.foot {
+  margin-top: clamp(3rem, 8vw, 5rem);
+  padding-block: clamp(1.5rem, 3vw, 2.25rem) clamp(2.5rem, 6vw, 3.5rem);
+  border-top: 1px solid var(--line);
+}
+.foot p { font-size: 0.9375rem; color: var(--ink-3); }
+.links--foot { margin-top: 1rem; }
+
+/* --------------------------------------------------------------- noscript -- */
+.noscript { max-width: 60ch; margin-inline: auto; padding: 2rem var(--gutter); }
+.noscript h2 { font-size: 2rem; font-stretch: 76%; font-weight: 620; margin-bottom: 0.75rem; }
+
+/* ========================================================== accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+@media print {
+  body { background: #fff; color: #000; }
+  .top, .skip, .links--foot, .work__hint, .detail { display: none; }
+  .work--open .bench { display: grid; height: auto; }
+  .work--open .panel__preview { opacity: 1; visibility: visible; width: auto; }
+}
+
+</style>
+</head>
+
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="top">
+  <div class="top__inner">
+    <span class="top__name" data-site="name"></span>
+    <nav class="top__nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero" aria-labelledby="hero-name">
+    <h1 class="hero__name" id="hero-name" data-site="name"></h1>
+    <p class="hero__positioning" data-site="positioning"></p>
+    <div class="hero__standfirst" data-site="standfirst"></div>
+    <ul class="links" data-site="links" aria-label="Contact and profiles"></ul>
+  </section>
+
+  <!-- ===================== WORK ===================== -->
+  <!-- The bench: every project side by side, one open at a time. js/main.js
+       fills #projects from data/projects.js and switches the section between
+       the hover layout (work--open) and the touch layout (work--cards). -->
+  <section id="work" class="work" aria-labelledby="work-h">
+    <div class="work__head">
+      <h2 id="work-h">Work</h2>
+      <p class="work__hint">
+        <span class="hint--open">Hover a project to preview it. Click to read the write-up.</span>
+        <span class="hint--cards">Tap a project to read the write-up.</span>
+      </p>
+    </div>
+    <div id="projects" class="bench"></div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="about" class="about" aria-labelledby="about-h">
+    <h2 id="about-h">About</h2>
+    <div class="about__prose" data-site="about"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p data-site="footname"></p>
+  <ul class="links links--foot" data-site="links" aria-label="Contact and profiles"></ul>
+</footer>
+
+<!-- The write-up for one project. Empty until a project is opened; filled
+     from data/projects.js each time. Native <dialog>, so focus is trapped,
+     Escape closes, and the page behind is inert while it is open. -->
+<dialog class="detail" id="detail" aria-labelledby="detail-title"></dialog>
+
+<noscript>
+  <section class="noscript">
+    <h2>Conor O'Rourke</h2>
+    <p>This page builds its content with JavaScript, which is switched off in
+      your browser. The short version: I'm a sales engineer at Keyence in
+      Minneapolis with a biomedical engineering degree, and I build football
+      data products on the side — a deployed mini-game hub at
+      <a href="https://footini.fly.dev">footini.fly.dev</a>, a Dixon-Coles
+      match model priced against prediction markets, and a Premier League
+      analytics pipeline.</p>
+    <p>Reach me at <a href="https://github.com/conororourke2">github.com/conororourke2</a>.</p>
+  </section>
+</noscript>
+
+<script src="../data/projects.js"></script>
+<script>
+/* ===========================================================================
+   Renders the page from window.SITE (see data/projects.js).
+
+   Nothing in here needs editing to add, remove or reorder a project — it
+   reads whatever is in the data file and copes with missing fields. The only
+   reason to touch this file is to change *how* the page behaves.
+
+   Three parts:
+     1. the site chrome — name, standfirst, links, about, footer
+     2. the bench — every project side by side; one open at a time on
+        hover-capable screens, all previewed on touch screens
+     3. the write-up — a native <dialog> with one project's full detail,
+        deep-linkable as #<id>, with the browser's back button closing it
+   =========================================================================== */
+(function () {
+  "use strict";
+
+  var SITE = window.SITE;
+  if (!SITE) return;
+
+  var projects = SITE.projects || [];
+  var byId = {};
+  projects.forEach(function (p) { byId[p.id] = p; });
+
+  /* -- tiny DOM helper ---------------------------------------------------- */
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    var i;
+    if (attrs) {
+      for (var key in attrs) {
+        if (attrs[key] === null || attrs[key] === undefined || attrs[key] === false) continue;
+        if (key === "class") node.className = attrs[key];
+        else if (key === "text") node.textContent = attrs[key];
+        else node.setAttribute(key, attrs[key]);
+      }
+    }
+    for (i = 2; i < arguments.length; i++) {
+      var child = arguments[i];
+      if (child === null || child === undefined || child === false) continue;
+      if (Array.isArray(child)) child.forEach(function (c) { if (c) node.appendChild(c); });
+      else if (typeof child === "string") node.appendChild(document.createTextNode(child));
+      else node.appendChild(child);
+    }
+    return node;
+  }
+
+  // Accepts a string or an array of strings. A blank line inside a string
+  // starts a new paragraph, so long copy stays readable in the data file.
+  function paragraphs(value) {
+    var list = Array.isArray(value) ? value : [value];
+    var out = [];
+    list.filter(Boolean).forEach(function (chunk) {
+      String(chunk).split(/\n\s*\n/).forEach(function (part) {
+        var text = part.trim();
+        if (text) out.push(el("p", { text: text }));
+      });
+    });
+    return out;
+  }
+
+  function isPlaceholder(href) {
+    return !href || href.indexOf("REPLACE-ME") !== -1;
+  }
+
+  function statusEl(project) {
+    if (!project.status || !project.status.label) return null;
+    return el("span", {
+      "class": "status status--" + (project.status.tone || "built"),
+      text: project.status.label,
+    });
+  }
+
+  /* =======================================================================
+     1. site chrome
+     ======================================================================= */
+  function fillSite() {
+    document.querySelectorAll('[data-site="name"]').forEach(function (n) {
+      n.textContent = SITE.name;
+    });
+
+    // No positioning line: drop the element and let the name carry the hero.
+    var pos = document.querySelector('[data-site="positioning"]');
+    if (pos) {
+      if (SITE.positioning) pos.textContent = SITE.positioning;
+      else pos.remove();
+    }
+
+    var stand = document.querySelector('[data-site="standfirst"]');
+    if (stand) paragraphs(SITE.standfirst).forEach(function (p) { stand.appendChild(p); });
+
+    var about = document.querySelector('[data-site="about"]');
+    if (about) paragraphs(SITE.about).forEach(function (p) { about.appendChild(p); });
+
+    var footname = document.querySelector('[data-site="footname"]');
+    if (footname) {
+      footname.textContent =
+        SITE.name + " — built by hand in plain HTML, CSS and JavaScript.";
+    }
+
+    document.querySelectorAll('[data-site="links"]').forEach(function (list) {
+      (SITE.links || []).forEach(function (link) {
+        var item;
+        if (isPlaceholder(link.href)) {
+          // A placeholder is plain text, so a visitor can never click
+          // through to a dead URL if one is left unfilled.
+          item = el("span", {
+            "class": "links__ph",
+            "data-placeholder": "",
+            title: "Not filled in yet",
+            text: link.label + " — add URL",
+          });
+        } else {
+          item = el("a", { href: link.href, text: link.label });
+          if (link.href.indexOf("http") === 0) item.setAttribute("rel", "me noopener");
+        }
+        list.appendChild(el("li", null, item));
+      });
+    });
+  }
+
+  /* =======================================================================
+     2. the bench
+     ======================================================================= */
+  var work = document.getElementById("work");
+  var bench = document.getElementById("projects");
+  var panels = [];
+  var activeId = null;
+
+  // The open-seat layout needs a real hover and room for five seats. Anything
+  // else — phones, tablets, narrow windows — gets the card grid, where every
+  // preview is already showing and a tap opens the write-up.
+  var openBenchQuery = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 60rem)");
+
+  function applyLayout() {
+    if (!work) return;
+    work.classList.toggle("work--open", openBenchQuery.matches);
+    work.classList.toggle("work--cards", !openBenchQuery.matches);
+  }
+
+  function setActive(id) {
+    if (id === activeId || !byId[id]) return;
+    activeId = id;
+    panels.forEach(function (panel) {
+      panel.classList.toggle("is-active", panel.getAttribute("data-id") === id);
+    });
+  }
+
+  // The preview image is the project's first screenshot. If the file isn't
+  // there yet the figure is simply removed — the layout never depends on it.
+  function previewShot(shot, eager) {
+    if (!shot || !shot.file) return null;
+    var fig = el("figure", { "class": "panel__shot", "aria-hidden": "true" });
+    var img = el("img", {
+      src: "../images/" + shot.file,
+      alt: "",
+      loading: eager ? "eager" : "lazy",
+      decoding: "async",
+    });
+    if (shot.focus) img.style.objectPosition = shot.focus;
+    img.addEventListener("error", function () { fig.remove(); });
+    fig.appendChild(img);
+    return fig;
+  }
+
+  function previewDecisions(project) {
+    var list = (project.decisions || []).filter(function (d) { return d && d.title; }).slice(0, 3);
+    if (!list.length) return null;
+    return el(
+      "div",
+      { "class": "panel__decisions" },
+      el("p", { "class": "panel__label", text: list.length > 1 ? "Decisions worth explaining" : "A decision worth explaining" }),
+      el("ul", null, list.map(function (d) { return el("li", { text: d.title }); })),
+    );
+  }
+
+  function renderPanel(project, index) {
+    var headingId = "panel-" + project.id;
+    var panel = el(
+      "article",
+      {
+        "class": "panel" + (project.scale === "featured" ? " panel--featured" : ""),
+        id: project.id,
+        "data-id": project.id,
+        "data-scale": project.scale || "compact",
+        "aria-labelledby": headingId,
+      },
+      el(
+        "div",
+        { "class": "panel__head" },
+        el("h3", { "class": "panel__name", id: headingId },
+          el("a", { "class": "panel__link", href: "#" + project.id, text: project.name })),
+        statusEl(project),
+      ),
+      el(
+        "div",
+        { "class": "panel__preview" },
+        project.tagline ? el("p", { "class": "panel__tagline", text: project.tagline }) : null,
+        previewShot((project.shots || [])[0], index === 0),
+        el(
+          "div",
+          { "class": "panel__foot" },
+          previewDecisions(project),
+          project.tech && project.tech.length
+            ? el("p", { "class": "panel__tech", text: project.tech.join(", ") })
+            : null,
+          el("span", { "class": "panel__more", "aria-hidden": "true", text: "Read more" }),
+        ),
+      ),
+    );
+
+    // Hover opens a seat; so does keyboard focus. Touch is left alone — on a
+    // touch screen the card is already showing its preview and a tap opens
+    // the write-up directly.
+    panel.addEventListener("pointerenter", function (e) {
+      if (e.pointerType === "touch") return;
+      setActive(project.id);
+    });
+    panel.addEventListener("focusin", function () { setActive(project.id); });
+
+    return panel;
+  }
+
+  function renderBench() {
+    if (!bench) return;
+    bench.style.setProperty("--n", projects.length);
+    projects.forEach(function (project, i) {
+      var panel = renderPanel(project, i);
+      panels.push(panel);
+      bench.appendChild(panel);
+    });
+
+    // The featured project starts open; failing that, the first one.
+    var first = projects.filter(function (p) { return p.scale === "featured"; })[0] || projects[0];
+    if (first) setActive(first.id);
+
+    applyLayout();
+    if (openBenchQuery.addEventListener) openBenchQuery.addEventListener("change", applyLayout);
+    else if (openBenchQuery.addListener) openBenchQuery.addListener(applyLayout);
+  }
+
+  /* =======================================================================
+     3. the write-up
+     ======================================================================= */
+  var dialog = document.getElementById("detail");
+  var currentId = null;   // which project the dialog is showing
+  var opener = null;      // the element to give focus back to on close
+  var depth = 0;          // history entries we have pushed since the page
+  var closeVia = null;    // "history" when the back button closed it
+
+  function idFromHash() {
+    var id = decodeURIComponent((location.hash || "").slice(1));
+    return byId[id] ? id : null;
+  }
+
+  function panelLink(id) {
+    var panel = id && document.getElementById(id);
+    return panel ? panel.querySelector(".panel__link") : null;
+  }
+
+  /* -- pieces of the write-up ------------------------------------------- */
+  function shotFigure(shot) {
+    var fig = el("figure", { "class": "shot" });
+    var img = el("img", {
+      src: "../images/" + shot.file,
+      alt: shot.alt || "",
+      loading: "lazy",
+      decoding: "async",
+    });
+    // Missing file: a labelled slot that says what it is for and what the
+    // file should be called, so the page never breaks and nobody has to
+    // guess which screenshot is still to come.
+    img.addEventListener("error", function () {
+      fig.replaceChild(
+        el("div", { "class": "shot__empty" },
+          el("b", { text: shot.caption || "Screenshot to come" }),
+          el("span", { text: "Screenshot to come — images/" + shot.file })),
+        img,
+      );
+    });
+    fig.appendChild(img);
+    if (shot.caption) fig.appendChild(el("figcaption", { text: shot.caption }));
+    return fig;
+  }
+
+  function section(heading, value, isList) {
+    if (!value || (Array.isArray(value) && !value.length)) return null;
+    var body = isList
+      ? el("ul", null, value.map(function (t) { return el("li", { text: t }); }))
+      : paragraphs(value);
+    return el("section", { "class": "prose" }, el("h3", { text: heading }), body);
+  }
+
+  function decisionsSection(project) {
+    var list = (project.decisions || []).filter(function (d) { return d && (d.title || d.body); });
+    if (!list.length) return null;
+    return el(
+      "section",
+      { "class": "prose" },
+      el("h3", { text: list.length > 1 ? "Decisions worth explaining" : "A decision worth explaining" }),
+      list.map(function (d) {
+        return el("article", { "class": "decision" },
+          d.title ? el("h4", { text: d.title }) : null,
+          paragraphs(d.body));
+      }),
+    );
+  }
+
+  function fact(heading, children) {
+    if (!children || (Array.isArray(children) && !children.filter(Boolean).length)) return null;
+    return el("div", { "class": "fact" }, el("h3", { text: heading }), children);
+  }
+
+  function factLinks(project) {
+    var links = (project.links || []).filter(function (l) { return !isPlaceholder(l.href); });
+    if (!links.length && !project.repoPrivate) return null;
+    return el(
+      "div",
+      { "class": "fact__links" },
+      links.map(function (l) {
+        return el("a", { "class": l.primary ? "cta" : "fact__link", href: l.href, rel: "noopener", text: l.label });
+      }),
+      project.repoPrivate
+        ? el("span", { "class": "private", text: project.repoNote || "Source isn't public — happy to walk through it." })
+        : null,
+    );
+  }
+
+  function caseNav(project) {
+    var n = projects.length;
+    if (n < 2) return null;
+    var i = projects.indexOf(project);
+    var prev = projects[(i - 1 + n) % n];
+    var next = projects[(i + 1) % n];
+    return el(
+      "nav",
+      { "class": "case__nav", "aria-label": "Other projects" },
+      el("a", { href: "#" + prev.id }, el("small", { text: "Previous" }), el("strong", { text: prev.name })),
+      el("a", { href: "#" + next.id }, el("small", { text: "Next" }), el("strong", { text: next.name })),
+    );
+  }
+
+  function renderCase(project) {
+    var shots = (project.shots || []).filter(function (s) { return s && s.file; });
+
+    var closeIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    closeIcon.setAttribute("viewBox", "0 0 20 20");
+    closeIcon.setAttribute("aria-hidden", "true");
+    closeIcon.setAttribute("focusable", "false");
+    closeIcon.innerHTML = '<path d="M4 4l12 12M16 4L4 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+
+    return [
+      el("div", { "class": "detail__bar" },
+        el("button", { "class": "detail__close", type: "button", "aria-label": "Close" }, closeIcon)),
+      el(
+        "article",
+        { "class": "case" },
+        el(
+          "header",
+          { "class": "case__head" },
+          statusEl(project),
+          el("h2", { "class": "case__name", id: "detail-title", tabindex: "-1", text: project.name }),
+          project.tagline ? el("p", { "class": "case__tagline", text: project.tagline }) : null,
+        ),
+        el(
+          "div",
+          { "class": "case__grid" },
+          el(
+            "div",
+            { "class": "case__main" },
+            shots.length ? el("div", { "class": "shots" }, shots.map(shotFigure)) : null,
+            section("The problem", project.problem),
+            section("What I built", project.built, true),
+            decisionsSection(project),
+            section("How it's put together", project.notes),
+          ),
+          el(
+            "aside",
+            { "class": "case__side", "aria-label": "At a glance" },
+            fact("Status", [statusEl(project), paragraphs(project.status_detail)]),
+            project.tech && project.tech.length
+              ? fact("Built with", el("ul", { "class": "tech" }, project.tech.map(function (t) { return el("li", { text: t }); })))
+              : null,
+            fact("Links", factLinks(project)),
+          ),
+        ),
+        caseNav(project),
+      ),
+    ];
+  }
+
+  /* -- open / close ------------------------------------------------------- */
+  // how: "push"    — a click; adds a history entry so Back closes it
+  //      "replace" — landed on #id directly; no entry to go back to
+  //      "history" — Back/Forward brought us here; history already moved
+  function openProject(id, how) {
+    var project = byId[id];
+    if (!project || !dialog) return;
+
+    var wasOpen = dialog.open;
+    dialog.replaceChildren.apply(dialog, renderCase(project));
+    currentId = id;
+
+    if (!wasOpen) {
+      opener = document.activeElement && document.activeElement !== document.body
+        ? document.activeElement
+        : panelLink(id);
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+      document.documentElement.classList.add("has-detail");
+    }
+
+    dialog.scrollTop = 0;
+    var title = dialog.querySelector("#detail-title");
+    if (title) title.focus({ preventScroll: true });
+
+    if (how === "push") {
+      depth += 1;
+      history.pushState({ project: id, depth: depth }, "", "#" + id);
+    } else if (how === "replace") {
+      depth = 0;
+      history.replaceState({ project: id, depth: 0 }, "", "#" + id);
+    }
+  }
+
+  function closeProject(via) {
+    if (!dialog || !dialog.open) return;
+    closeVia = via || "user";
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  // Everything that must happen on close lives here, so Escape (which the
+  // browser handles itself), the close button, a backdrop click and the back
+  // button all end up in the same place.
+  function onClosed() {
+    var via = closeVia || "user";
+    closeVia = null;
+    document.documentElement.classList.remove("has-detail");
+
+    var target = opener || panelLink(currentId);
+    currentId = null;
+    opener = null;
+
+    if (via !== "history") {
+      if (depth > 0) history.go(-depth);
+      else history.replaceState(null, "", location.pathname + location.search);
+    }
+    depth = 0;
+
+    if (target && typeof target.focus === "function") target.focus();
+  }
+
+  function wireDialog() {
+    if (!dialog) return;
+
+    dialog.addEventListener("close", onClosed);
+
+    // the "x", and the backdrop (a click that lands on the dialog itself)
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog) { closeProject(); return; }
+      var btn = e.target.closest && e.target.closest(".detail__close");
+      if (btn) closeProject();
+    });
+
+    // left and right step through the projects
+    dialog.addEventListener("keydown", function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var i = projects.indexOf(byId[currentId]);
+      if (i < 0 || projects.length < 2) return;
+      var step = e.key === "ArrowRight" ? 1 : -1;
+      e.preventDefault();
+      openProject(projects[(i + step + projects.length) % projects.length].id, "push");
+    });
+
+    // Any in-page link to a project — a seat, previous/next — opens the
+    // write-up instead of jumping the page.
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a) return;
+      var href = a.getAttribute("href");
+      if (!href || href.charAt(0) !== "#") return;
+      var id = decodeURIComponent(href.slice(1));
+      if (!byId[id]) return;
+      e.preventDefault();
+      openProject(id, "push");
+    });
+
+    // Back and Forward: the URL decides whether the write-up is open.
+    window.addEventListener("popstate", function (e) {
+      var id = idFromHash();
+      if (id) {
+        depth = e.state && typeof e.state.depth === "number" ? e.state.depth : 0;
+        openProject(id, "history");
+      } else if (dialog.open) {
+        closeProject("history");
+      }
+    });
+
+    // Landed on #footini: open it, with the bench in view behind it.
+    var initial = idFromHash();
+    if (initial) {
+      if (work && work.scrollIntoView) work.scrollIntoView();
+      openProject(initial, "replace");
+    }
+  }
+
+  /* -- go ----------------------------------------------------------------- */
+  fillSite();
+  renderBench();
+  wireDialog();
+})();
+
+</script>
+</body>
+</html>

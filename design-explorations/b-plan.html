@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conor O'Rourke</title>
+<meta name="description" content="Conor O'Rourke, Minneapolis. Sales engineer at Keyence and a builder of football data products.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap">
+
+<style>
+/* =============================================================================
+   DIRECTION B — "the plan"
+   One screen. The five projects are drawn as lots on a single plan, and each
+   lot's footprint is its weight. Hover turns a lot over to the reasoning behind
+   it; click opens the full case in a sheet beside the plan, and the plan shrinks
+   into a navigator rather than going away.
+   ============================================================================= */
+
+:root {
+  --paper:   #f3f0e8;
+  --card:    #fcfbf8;
+  --card-2:  #f7f4ec;
+  --ink:     #17181b;
+  --ink-2:   #4b4e56;
+  --ink-3:   #80838c;
+  --rule:    #d9d4c7;
+  --rule-2:  #e8e4d9;
+  --green:   #1f6b3f;
+  --green-2: #e3eee6;
+  --amber:   #a0620e;
+  --amber-2: #f5ead6;
+  --slate:   #5a6170;
+  --slate-2: #e6e8ec;
+  --accent:  var(--green);
+
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --sans:  "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono:  ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --pad-x: clamp(16px, 2vw, 28px);
+  --gap: 10px;
+  --radius: 10px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+body.is-locked { overflow: hidden; }
+
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3, h4 { margin: 0; font-weight: 500; line-height: 1.1; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+button { font: inherit; color: inherit; }
+
+a { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.skip {
+  position: absolute; left: -9999px; top: 8px; z-index: 50;
+  background: var(--ink); color: var(--paper); padding: .6em 1em; text-decoration: none;
+}
+.skip:focus { left: 8px; }
+
+.mono {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------------ page -- */
+.page { min-height: 100dvh; display: flex; flex-direction: column; }
+
+/* ------------------------------------------------------------- masthead -- */
+.masthead {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name links" "stand stand";
+  align-items: center;
+  gap: 8px clamp(24px, 4vw, 56px);
+  padding: 14px var(--pad-x) 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.masthead__name {
+  grid-area: name;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(34px, 3.4vw, 46px);
+  letter-spacing: -.01em;
+  line-height: 1;
+}
+.masthead__stand { grid-area: stand; color: var(--ink-2); font-size: 14px; line-height: 1.4; max-width: 120ch; }
+.masthead__stand p + p { margin-top: 1px; }
+.masthead__stand p:first-child { color: var(--ink); }
+.masthead .links { grid-area: links; }
+
+.links { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.links a, .links .ph {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 500;
+  padding: .35em .8em;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.links a:hover { border-color: var(--ink); }
+/* An unfilled link is plain text with a dashed border: obviously unfinished,
+   impossible to click through to a 404. */
+.links .ph { border-style: dashed; border-color: var(--amber); color: var(--amber); background: transparent; }
+
+/* ---------------------------------------------------------------- stage -- */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+  transition: grid-template-columns 360ms var(--ease);
+}
+.stage.is-open { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+
+/* ------------------------------------------------------------------ plan -- */
+.plan {
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 12px var(--pad-x) 16px;
+}
+.plan__head {
+  flex: none;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding-bottom: 10px;
+}
+.plan__head h2 { font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.plan__head p { white-space: nowrap; flex: none; }
+.stage.is-open .plan__head p { display: none; }
+.hint--touch { display: none; }
+
+.plan__grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  grid-auto-flow: dense;
+  gap: var(--gap);
+}
+.tile--featured { grid-column: span 2; grid-row: span 3; }
+.tile--medium   { grid-column: span 2; }
+
+/* ------------------------------------------------------------------ tile -- */
+.tile {
+  container: tile / size;
+  position: relative;
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  padding: 12px 14px 0;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms, box-shadow 160ms, transform 200ms var(--ease);
+}
+.tile:hover, .tile:focus-visible {
+  border-color: var(--ink);
+  box-shadow: 0 14px 34px -22px rgba(20, 20, 20, .45);
+  transform: translateY(-1px);
+  z-index: 2;
+}
+.tile:focus-visible { outline-offset: 3px; }
+.tile.is-active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.tile__top {
+  flex: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  min-height: 16px;
+}
+.tile__index { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--ink-3); }
+
+.status { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.status__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status__label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.status--live     { color: var(--green); }
+.status--progress { color: var(--amber); }
+.status--built    { color: var(--slate); }
+
+.tile__body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  /* if a body ever has more text than room, the last line fades rather than
+     cutting mid-glyph; with room to spare the mask sits over empty space */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
+          mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
+}
+.tile__name {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.02;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tile__tagline { margin-top: 7px; color: var(--ink-2); font-size: 13.5px; line-height: 1.4; text-wrap: pretty; }
+.tile__tech { display: none; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.tile__tech li, .plate__tech li {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em;
+  color: var(--ink-2); background: var(--card-2);
+  border: 1px solid var(--rule-2); border-radius: 4px; padding: .2em .45em;
+}
+
+/* the window: a screenshot if one exists, else a spec plate of the tech.
+   It takes whatever height the text leaves, and hides when that is a sliver. */
+.tile__window {
+  container: win / size;
+  flex: 1 1 0;
+  position: relative;
+  min-height: 0;
+  margin: 0 -14px 0;
+}
+.tile__pane {
+  position: absolute; inset: 0;
+  border-top: 1px solid var(--rule);
+  overflow: hidden;
+  background: var(--card-2);
+}
+@container win (max-height: 56px) { .tile__pane { display: none; } }
+.plate {
+  position: absolute; inset: 0;
+  padding: 12px 14px;
+  background-color: var(--card-2);
+  background-image:
+    linear-gradient(var(--rule-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule-2) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.plate__tech { display: flex; flex-wrap: wrap; gap: 4px; }
+.plate__tech li { background: var(--card); }
+.plate__note { margin-top: 8px; font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+.tile__window img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: left top;
+  opacity: 0;
+  transition: opacity 240ms, transform 600ms var(--ease);
+}
+.tile__window.has-img img { opacity: 1; }
+.tile:hover .tile__window.has-img img, .tile:focus-visible .tile__window.has-img img { transform: scale(1.025); }
+
+/* the reveal: what hover turns the lot over to */
+.tile__reveal {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: calc(100% - 44px);
+  padding: 12px 14px 14px;
+  background: color-mix(in srgb, var(--card) 93%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--ink);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 180ms, transform 240ms var(--ease);
+  pointer-events: none;
+}
+.tile:hover .tile__reveal, .tile:focus-visible .tile__reveal { opacity: 1; transform: none; }
+.tile__reveal .mono { display: block; margin-bottom: 6px; }
+.tile__reveal ol { display: grid; gap: 4px; }
+.tile__reveal li {
+  font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.15;
+  padding-left: 1.1em; text-indent: -1.1em; overflow-wrap: anywhere;
+}
+.tile__reveal li::before { content: "\2192\00a0"; font-style: normal; color: var(--accent); }
+.tile__open { display: block; margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--accent); }
+
+/* about lot */
+.tile--about { background: var(--paper); }
+.tile--about .tile__name { font-size: 20px; }
+.tile--about .tile__tagline { font-size: 13px; }
+
+/* ---- tile container queries: internals follow the lot's own size, so the
+        compressed navigator state when the sheet is open needs no extra class */
+@container tile (min-width: 420px) {
+  .tile__name { font-size: 40px; }
+  .tile__tagline { font-size: 16px; max-width: 46ch; }
+  .tile__tech { display: flex; }
+  .tile__reveal li { font-size: 24px; }
+}
+@container tile (min-width: 300px) and (max-width: 419px) {
+  .tile__name { font-size: 28px; }
+  .tile__tagline { font-size: 14.5px; }
+}
+@container tile (max-width: 270px) and (max-height: 400px) {
+  .tile__window { display: none; }
+}
+@container tile (max-width: 200px) {
+  .tile__tagline, .tile__tech, .tile__reveal { display: none; }
+  .tile__name { font-size: 17px; }
+  .status__label { display: none; }
+  .tile__body { padding-top: 8px; }
+}
+/* short lots (a 720px-tall laptop): smaller type before anything clips */
+@container tile (max-height: 170px) and (min-width: 201px) {
+  .tile__name { font-size: 21px; }
+  .tile__tagline { font-size: 12.5px; line-height: 1.32; margin-top: 5px; }
+  .tile__tech { display: none; }
+}
+
+/* ----------------------------------------------------------------- sheet -- */
+.sheet {
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border-left: 1px solid var(--rule);
+  visibility: hidden;
+  transition: visibility 0s linear 360ms;
+}
+.stage.is-open .sheet { visibility: visible; transition-delay: 0s; }
+
+.sheet__bar {
+  flex: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px var(--pad-x);
+  border-bottom: 1px solid var(--rule);
+}
+.sheet__bar .mono { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet__close {
+  flex: none; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: .4em .9em;
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--card);
+  cursor: pointer; font-size: 13px; font-weight: 500;
+}
+.sheet__close:hover { border-color: var(--ink); }
+.sheet__close kbd { font-family: var(--mono); font-size: 10px; color: var(--ink-3); border: 1px solid var(--rule); border-radius: 3px; padding: 0 .35em; }
+
+.sheet__scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 22px clamp(20px, 3vw, 40px) 56px;
+}
+.sheet__meta { display: flex; align-items: center; gap: 14px; }
+.sheet__name {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(34px, 3.6vw, 52px); line-height: 1; letter-spacing: -.012em;
+  margin-top: 10px;
+}
+.sheet__name:focus { outline: none; }
+.sheet__tagline { margin-top: 10px; max-width: 60ch; font-size: 17px; color: var(--ink-2); text-wrap: pretty; }
+.sheet__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; }
+.cta {
+  display: inline-block; text-decoration: none;
+  background: var(--ink); color: var(--paper);
+  padding: .5em 1em; border-radius: 6px; font-weight: 500;
+}
+.cta:hover { background: var(--accent); }
+.private { font-size: 13px; color: var(--ink-3); max-width: 44ch; }
+
+.shots {
+  display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+  margin: 24px calc(-1 * clamp(20px, 3vw, 40px)) 0; padding: 2px clamp(20px, 3vw, 40px) 10px;
+  scroll-snap-type: x proximity;
+}
+.shots figure { margin: 0; flex: none; max-width: 100%; scroll-snap-align: start; }
+.shots img, .shots .slot {
+  height: 240px; width: auto; max-width: min(100%, 640px);
+  border: 1px solid var(--rule); border-radius: 6px; background: var(--card-2);
+}
+.shots .slot {
+  width: 300px;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 14px; border-style: dashed;
+  background-image:
+    linear-gradient(var(--rule-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule-2) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.shots .slot b { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.shots .slot span { font-family: var(--mono); font-size: 11px; color: var(--ink-3); overflow-wrap: anywhere; }
+.shots figcaption { margin-top: 6px; font-size: 12.5px; color: var(--ink-3); max-width: 48ch; }
+
+.sheet__cols { display: grid; grid-template-columns: 1fr; gap: 28px clamp(24px, 3vw, 44px); margin-top: 28px; }
+@container sheet (min-width: 700px) { .sheet__cols { grid-template-columns: 1fr 1fr; } }
+.sheet__scroll { container: sheet / inline-size; }
+
+.block + .block { margin-top: 22px; }
+.block h4 { font-size: 11px; font-weight: 500; font-family: var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+.block p + p { margin-top: .7em; }
+.block ul { list-style: disc; padding-left: 1.1em; }
+.block li { margin-bottom: .5em; }
+.block li::marker { color: var(--ink-3); }
+.prose { max-width: 62ch; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.tech { display: flex; flex-wrap: wrap; gap: 5px; }
+.tech li { font-family: var(--mono); font-size: 11px; color: var(--ink-2); background: var(--card-2); border: 1px solid var(--rule-2); border-radius: 4px; padding: .25em .5em; }
+
+.decision + .decision { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--rule-2); }
+.decision h5 { margin: 0 0 6px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 24px; line-height: 1.1; }
+.decision h5::before { content: "\2192\00a0"; font-style: normal; color: var(--accent); }
+
+.aside { padding-left: 12px; border-left: 2px solid var(--rule); color: var(--ink-2); }
+
+/* --------------------------------------------------------- small screens -- */
+@media (max-width: 899px) {
+  .page { height: auto; }
+  .masthead { grid-template-columns: 1fr; grid-template-areas: "name" "stand" "links"; align-items: start; gap: 10px; padding-top: 22px; }
+  .links { justify-content: flex-start; }
+  .stage { display: block; }
+  .plan { padding-bottom: 32px; }
+  .plan__head { flex-wrap: wrap; gap: 4px 16px; }
+  .plan__head h2 { white-space: normal; }
+  .only-wide { display: none; }
+  .sheet__close kbd { display: none; }
+  .plan__grid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 12px; }
+  .tile--featured, .tile--medium { grid-column: auto; grid-row: auto; }
+  .tile { container: tile / inline-size; min-height: 0; }
+  .tile__body { flex: none; mask-image: none; -webkit-mask-image: none; }
+  .tile__window { flex: none; height: 150px; }
+  .tile--featured .tile__window { height: 220px; }
+
+  .sheet {
+    position: fixed; inset: 0; z-index: 30;
+    border-left: 0;
+    transition: none;
+  }
+  .sheet__scroll { padding-bottom: 72px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .plan__grid { grid-template-columns: 1fr 1fr; }
+  .tile--featured, .tile--medium { grid-column: span 2; }
+}
+@media (min-width: 900px) {
+  .page { height: 100dvh; overflow: hidden; }
+}
+
+/* ------------------------------------------------------------------ touch -- */
+/* No hover on a phone, so nothing waits behind one: the reveal is printed on
+   the lot, below the window, and a tap opens the case. */
+@media (hover: none) {
+  .hint--hover { display: none; }
+  .hint--touch { display: inline; }
+  .tile__reveal {
+    position: static; max-height: none;
+    opacity: 1; transform: none;
+    padding: 10px 0 12px;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-top: 1px dashed var(--rule);
+    margin-top: 0;
+  }
+  .tile__window { margin-bottom: 0; }
+  .tile__reveal li { font-size: 17px; }
+  .tile:hover { transform: none; box-shadow: none; border-color: var(--rule); }
+}
+@media (hover: none) and (min-width: 900px) {
+  /* a touch screen wide enough for the one-screen plan: keep the reveal in
+     flow but let the body give way to it */
+  .tile__reveal { flex: none; }
+}
+
+/* ---------------------------------------------------------- reduced motion -- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .tile:hover, .tile:focus-visible { transform: none; }
+  .tile:hover .tile__window.has-img img, .tile:focus-visible .tile__window.has-img img { transform: none; }
+}
+
+/* ------------------------------------------------------------------ noscript -- */
+.noscript { max-width: 60ch; padding: 24px var(--pad-x); }
+</style>
+</head>
+
+<body>
+<a class="skip" href="#plan">Skip to the work</a>
+
+<div class="page">
+  <header class="masthead">
+    <h1 class="masthead__name" data-site="name"></h1>
+    <div class="masthead__stand" data-site="standfirst"></div>
+    <ul class="links" data-site="links" aria-label="Contact and profiles"></ul>
+  </header>
+
+  <div class="stage" id="stage">
+    <main class="plan" id="plan" aria-labelledby="plan-h">
+      <div class="plan__head">
+        <h2 class="mono" id="plan-h">Work</h2>
+        <p class="mono" id="plan-hint">
+          <span class="hint--hover">Hover for the reasoning · click to open</span>
+          <span class="hint--touch">Tap a project to open it</span>
+        </p>
+      </div>
+      <div class="plan__grid" id="grid"></div>
+    </main>
+
+    <section class="sheet" id="sheet" role="dialog" aria-labelledby="sheet-title" aria-modal="false">
+      <div class="sheet__bar">
+        <span class="mono" id="sheet-crumb"></span>
+        <button type="button" class="sheet__close" id="sheet-close">Back to the plan <kbd>Esc</kbd></button>
+      </div>
+      <div class="sheet__scroll" id="sheet-body"></div>
+    </section>
+  </div>
+</div>
+
+<noscript>
+  <section class="noscript">
+    <h2>Conor O'Rourke</h2>
+    <p>This page builds its content with JavaScript, which is switched off in
+      your browser. The short version: I'm a sales engineer at Keyence in
+      Minneapolis with a biomedical engineering degree, and I build football
+      data products on the side — a deployed mini-game hub at
+      <a href="https://footini.fly.dev">footini.fly.dev</a>, a Dixon-Coles
+      match model priced against prediction markets, and a Premier League
+      analytics pipeline.</p>
+    <p>Reach me at <a href="https://github.com/conororourke2">github.com/conororourke2</a>.</p>
+  </section>
+</noscript>
+
+<script src="../data/projects.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var SITE = window.SITE;
+  if (!SITE) return;
+
+  var IMG = "../images/";
+  var ABOUT_ID = "about";
+
+  /* ---- tiny DOM helper ------------------------------------------------- */
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      for (var key in attrs) {
+        if (attrs[key] === null || attrs[key] === undefined || attrs[key] === false) continue;
+        if (key === "class") node.className = attrs[key];
+        else if (key === "text") node.textContent = attrs[key];
+        else node.setAttribute(key, attrs[key]);
+      }
+    }
+    for (var i = 2; i < arguments.length; i++) append(node, arguments[i]);
+    return node;
+  }
+  function append(node, child) {
+    if (child === null || child === undefined || child === false) return;
+    if (Array.isArray(child)) child.forEach(function (c) { append(node, c); });
+    else if (typeof child === "string") node.appendChild(document.createTextNode(child));
+    else node.appendChild(child);
+  }
+  function paragraphs(value) {
+    var list = Array.isArray(value) ? value : [value];
+    var out = [];
+    list.filter(Boolean).forEach(function (chunk) {
+      String(chunk).split(/\n\s*\n/).forEach(function (part) {
+        var text = part.trim();
+        if (text) out.push(el("p", { text: text }));
+      });
+    });
+    return out;
+  }
+  function isPlaceholder(href) { return !href || href.indexOf("REPLACE-ME") !== -1; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  var projects = SITE.projects || [];
+  function byId(id) {
+    for (var i = 0; i < projects.length; i++) if (projects[i].id === id) return projects[i];
+    return null;
+  }
+
+  /* ---- masthead ----------------------------------------------------------- */
+  function fillMasthead() {
+    document.querySelectorAll('[data-site="name"]').forEach(function (n) { n.textContent = SITE.name; });
+    var stand = document.querySelector('[data-site="standfirst"]');
+    if (stand) paragraphs(SITE.standfirst).forEach(function (p) { stand.appendChild(p); });
+    document.querySelectorAll('[data-site="links"]').forEach(function (list) { fillLinks(list); });
+  }
+  function fillLinks(list) {
+    (SITE.links || []).forEach(function (link) {
+      var item;
+      if (isPlaceholder(link.href)) {
+        item = el("span", { "class": "ph", text: link.label + " — add URL" });
+      } else {
+        item = el("a", { href: link.href, text: link.label });
+        if (link.href.indexOf("http") === 0) item.setAttribute("rel", "me noopener");
+      }
+      list.appendChild(el("li", null, item));
+    });
+  }
+
+  /* ---- shared bits ---------------------------------------------------------- */
+  function statusEl(status) {
+    if (!status) return null;
+    return el("span", { "class": "status status--" + (status.tone || "built") },
+      el("i", { "class": "status__dot", "aria-hidden": "true" }),
+      el("span", { "class": "status__label", text: status.label }));
+  }
+  function techList(tech, cls) {
+    if (!tech || !tech.length) return null;
+    return el("ul", { "class": cls }, tech.map(function (t) { return el("li", { text: t }); }));
+  }
+  function decisionsHeading(list) {
+    return list.length > 1 ? "Decisions worth explaining" : "A decision worth explaining";
+  }
+
+  /* ---- the window: first screenshot that loads, else the spec plate --------- */
+  function windowFor(project) {
+    var pane = el("div", { "class": "tile__pane" });
+    var win = el("div", { "class": "tile__window", "aria-hidden": "true" }, pane);
+    var plate = el("div", { "class": "plate" }, techList(project.tech, "plate__tech"));
+    pane.appendChild(plate);
+
+    var shots = project.shots || [];
+    var idx = 0;
+    function tryNext() {
+      if (idx >= shots.length) {
+        if (shots.length) {
+          plate.appendChild(el("p", { "class": "plate__note", text: "screenshot pending · images/" + shots[0].file }));
+        }
+        return;
+      }
+      var shot = shots[idx++];
+      var img = el("img", { src: IMG + shot.file, alt: "", decoding: "async" });
+      img.addEventListener("load", function () { win.classList.add("has-img"); });
+      img.addEventListener("error", function () { img.remove(); tryNext(); });
+      pane.appendChild(img);
+    }
+    tryNext();
+    return win;
+  }
+
+  /* ---- a lot on the plan ----------------------------------------------------- */
+  function tileFor(project, i) {
+    var decisions = project.decisions || [];
+    var nameId = "tile-" + project.id + "-name";
+    var tagId = "tile-" + project.id + "-tag";
+
+    var tile = el("a", {
+      "class": "tile tile--" + (project.scale || "compact"),
+      id: "tile-" + project.id,
+      href: "#" + project.id,
+      "data-id": project.id,
+      "aria-labelledby": nameId,
+      "aria-describedby": tagId,
+    },
+      el("div", { "class": "tile__top" },
+        el("span", { "class": "tile__index", "aria-hidden": "true", text: pad(i + 1) }),
+        statusEl(project.status)),
+      el("div", { "class": "tile__body" },
+        el("h3", { "class": "tile__name", id: nameId, text: project.name }),
+        el("p", { "class": "tile__tagline", id: tagId, text: project.tagline }),
+        techList(project.tech, "tile__tech")),
+      windowFor(project),
+      el("div", { "class": "tile__reveal" },
+        decisions.length ? el("span", { "class": "mono", text: decisionsHeading(decisions) }) : null,
+        decisions.length ? el("ol", null, decisions.map(function (d) { return el("li", { text: d.title }); })) : null,
+        el("span", { "class": "tile__open", text: "Open the case →" }))
+    );
+    return tile;
+  }
+
+  function aboutTile(i) {
+    var about = SITE.about || [];
+    var tile = el("a", {
+      "class": "tile tile--compact tile--about",
+      id: "tile-" + ABOUT_ID,
+      href: "#" + ABOUT_ID,
+      "data-id": ABOUT_ID,
+      "aria-labelledby": "tile-about-name",
+    },
+      el("div", { "class": "tile__top" },
+        el("span", { "class": "tile__index", "aria-hidden": "true", text: pad(i + 1) })),
+      el("div", { "class": "tile__body" },
+        el("h3", { "class": "tile__name", id: "tile-about-name", text: "About" }),
+        el("p", { "class": "tile__tagline", text: about[0] || "" })),
+      el("div", { "class": "tile__reveal" },
+        el("span", { "class": "tile__open", text: "Read it →" }))
+    );
+    return tile;
+  }
+
+  function renderPlan() {
+    var grid = document.getElementById("grid");
+    projects.forEach(function (p, i) { grid.appendChild(tileFor(p, i)); });
+    if (SITE.about && SITE.about.length) grid.appendChild(aboutTile(projects.length));
+
+    var h = document.getElementById("plan-h");
+    h.textContent = "Work · " + projects.length + " projects";
+    h.appendChild(el("span", { "class": "only-wide", text: " · area is weight" }));
+  }
+
+  /* ---- the sheet ---------------------------------------------------------- */
+  function block(heading, children, cls) {
+    return el("div", { "class": "block " + (cls || "") }, el("h4", { text: heading }), children);
+  }
+  function shotFigure(shot) {
+    var fig = el("figure");
+    var img = el("img", { src: IMG + shot.file, alt: shot.alt || "", loading: "lazy", decoding: "async" });
+    img.addEventListener("error", function () {
+      fig.replaceChild(
+        el("div", { "class": "slot" },
+          el("b", { text: "Screenshot slot" }),
+          el("span", { text: "save as images/" + shot.file })),
+        img);
+    });
+    fig.appendChild(img);
+    if (shot.caption) fig.appendChild(el("figcaption", { text: shot.caption }));
+    return fig;
+  }
+
+  function projectSheet(project) {
+    var decisions = project.decisions || [];
+    var links = (project.links || []).filter(function (l) { return !isPlaceholder(l.href); });
+    var actions = null;
+    if (links.length || project.repoPrivate) {
+      actions = el("div", { "class": "sheet__actions" },
+        links.map(function (l) {
+          return el("a", { "class": l.primary ? "cta" : "", href: l.href, rel: "noopener", text: l.label + " ↗" });
+        }),
+        project.repoPrivate ? el("span", { "class": "private", text: project.repoNote || "Source isn't public — happy to walk through it." }) : null);
+    }
+
+    return [
+      el("div", { "class": "sheet__head" },
+        el("div", { "class": "sheet__meta" },
+          el("span", { "class": "tile__index", "aria-hidden": "true", text: pad(projects.indexOf(project) + 1) }),
+          statusEl(project.status)),
+        el("h2", { "class": "sheet__name", id: "sheet-title", tabindex: "-1", text: project.name }),
+        el("p", { "class": "sheet__tagline", text: project.tagline }),
+        actions),
+      (project.shots && project.shots.length) ? el("div", { "class": "shots" }, project.shots.map(shotFigure)) : null,
+      el("div", { "class": "sheet__cols" },
+        el("div", null,
+          project.problem ? block("The problem", paragraphs(project.problem), "prose") : null,
+          (project.built && project.built.length) ? block("What I built", el("ul", null, project.built.map(function (t) { return el("li", { text: t }); })), "prose") : null,
+          (project.tech && project.tech.length) ? block("Built with", techList(project.tech, "tech")) : null,
+          project.status_detail ? block("Where it stands", paragraphs(project.status_detail), "prose aside") : null),
+        el("div", null,
+          decisions.length ? block(decisionsHeading(decisions), decisions.map(function (d) {
+            return el("div", { "class": "decision" }, el("h5", { text: d.title }), paragraphs(d.body));
+          }), "prose") : null,
+          project.notes ? block("How it's put together", paragraphs(project.notes), "prose aside") : null)),
+    ];
+  }
+
+  function aboutSheet() {
+    var links = el("ul", { "class": "links", "aria-label": "Contact and profiles" });
+    fillLinks(links);
+    links.style.justifyContent = "flex-start";
+    return [
+      el("div", { "class": "sheet__head" },
+        el("div", { "class": "sheet__meta" }, el("span", { "class": "mono", text: "Not a project" })),
+        el("h2", { "class": "sheet__name", id: "sheet-title", tabindex: "-1", text: "About" })),
+      el("div", { "class": "sheet__cols" },
+        el("div", { "class": "prose" }, paragraphs(SITE.about).map(function (p) { p.style.fontSize = "17px"; p.style.marginBottom = "1em"; return p; })),
+        el("div", null, block("Find me", links))),
+    ];
+  }
+
+  /* ---- open / close state --------------------------------------------------- */
+  var stage = document.getElementById("stage");
+  var plan = document.getElementById("plan");
+  var masthead = document.querySelector(".masthead");
+  var sheet = document.getElementById("sheet");
+  var sheetBody = document.getElementById("sheet-body");
+  var crumb = document.getElementById("sheet-crumb");
+  var closeBtn = document.getElementById("sheet-close");
+  var smallScreen = window.matchMedia("(max-width: 899px)");
+  var baseTitle = document.title;
+  var current = null;
+
+  function validId(id) { return id === ABOUT_ID ? !!(SITE.about && SITE.about.length) : !!byId(id); }
+
+  function applyModality() {
+    var modal = current !== null && smallScreen.matches;
+    sheet.setAttribute("aria-modal", modal ? "true" : "false");
+    plan.inert = modal;
+    masthead.inert = modal;
+    document.body.classList.toggle("is-locked", modal);
+  }
+
+  function open(id, moveFocus) {
+    var project = id === ABOUT_ID ? null : byId(id);
+    sheetBody.innerHTML = "";
+    append(sheetBody, project ? projectSheet(project) : aboutSheet());
+    crumb.textContent = SITE.name + " · " + (project ? "Work · " + pad(projects.indexOf(project) + 1) : "About");
+    document.title = (project ? project.name : "About") + " — " + SITE.name;
+
+    document.querySelectorAll(".tile.is-active").forEach(function (t) { t.classList.remove("is-active"); t.removeAttribute("aria-current"); });
+    var tile = document.getElementById("tile-" + id);
+    if (tile) { tile.classList.add("is-active"); tile.setAttribute("aria-current", "true"); }
+
+    current = id;
+    stage.classList.add("is-open");
+    sheetBody.scrollTop = 0;
+    applyModality();
+    if (moveFocus !== false) {
+      var h = document.getElementById("sheet-title");
+      if (h) h.focus({ preventScroll: true });
+    }
+  }
+
+  function close(moveFocus) {
+    if (current === null) return;
+    var last = current;
+    current = null;
+    stage.classList.remove("is-open");
+    document.title = baseTitle;
+    document.querySelectorAll(".tile.is-active").forEach(function (t) { t.classList.remove("is-active"); t.removeAttribute("aria-current"); });
+    applyModality();
+    var tile = document.getElementById("tile-" + last);
+    if (moveFocus !== false && tile) tile.focus({ preventScroll: smallScreen.matches ? false : true });
+  }
+
+  // The URL hash is the state. Tiles are real links to #id, so a deep link
+  // works and the back button steps out of the sheet.
+  function sync() {
+    var id = location.hash.replace(/^#/, "");
+    if (id && validId(id)) {
+      if (id !== current) open(id);
+    } else {
+      close();
+    }
+  }
+
+  document.getElementById("grid").addEventListener("click", function (e) {
+    var tile = e.target.closest("a.tile");
+    if (!tile) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    var id = tile.getAttribute("data-id");
+    if (current === null) {
+      history.pushState({ fromPlan: true }, "", "#" + id);
+    } else {
+      history.replaceState(history.state, "", "#" + id);
+    }
+    sync();
+  });
+
+  function requestClose() {
+    if (current === null) return;
+    if (history.state && history.state.fromPlan) {
+      history.back();            // popstate -> sync -> close
+    } else {
+      history.replaceState(null, "", location.pathname + location.search);
+      sync();
+    }
+  }
+
+  closeBtn.addEventListener("click", requestClose);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && current !== null) { e.preventDefault(); requestClose(); }
+  });
+  window.addEventListener("popstate", sync);
+  window.addEventListener("hashchange", sync);
+  if (smallScreen.addEventListener) smallScreen.addEventListener("change", applyModality);
+  else smallScreen.addListener(applyModality);
+
+  fillMasthead();
+  renderPlan();
+  sync();
+})();
+</script>
+</body>
+</html>
