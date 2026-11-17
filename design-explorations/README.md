@@ -1,16 +1,18 @@
 # Design explorations
 
-Three directions for the portfolio, built by three separate design passes
-working in parallel. Open `index.html` to flip between them, or serve the repo
-and visit `/design-explorations/`.
+Four pages: three starting directions built by three separate design passes
+working in parallel (A, B, C), and **D, the current pick** — B's layout with
+the hover rebuilt. Open `index.html` to flip between them, or serve the repo and
+visit `/design-explorations/`. D is written up at the bottom.
 
 Each one is a **working page**, not a mockup: it loads the real
 `../data/projects.js` and the real screenshots in `../images/`, and hover and
 click both do what they claim. None of them has been merged into the site —
 `../index.html` is still the current design, kept for comparison.
 
-The point of three is to cherry-pick. Read the trade-offs, say what you want
-from each, and a `d-combined.html` gets built from that.
+The point of three was to cherry-pick, and D is the result so far. The
+trade-offs below are still worth reading — nothing has been merged into the
+site yet.
 
 ---
 
@@ -120,3 +122,43 @@ cropped to the Brier/MAE block if you'd rather not lead with a money number.
 Polish coach still has no screenshot, and `pickem-pick.png` and
 `arsenal-dashboard.png` are still missing. Each direction handles the gap
 differently, which is worth comparing directly.
+
+---
+
+## D — the plan, with the lift  ← current pick
+
+`d-combined.html` · light
+
+B's plan, with the hover rebuilt. Instead of a panel sliding over the bottom of
+a fixed lot, **the lot itself grows** over its neighbours and fills with the
+fuller view: the screenshot larger and leaning in, the tagline and tech list
+back, and the decision titles stepped up a size — roughly what C's side panel
+gives you, but in place rather than off to one side.
+
+Two things make it work:
+
+**Nothing on the plan moves.** The growth is negative margins, not a change to
+the grid tracks, so the lifted lot overlaps its neighbours and everything else
+stays exactly where it was. On a one-screen layout a hover that reflowed the
+grid would make the whole page twitch.
+
+**A lot on the edge grows inward.** `setLiftBounds()` measures each lot against
+the plan after layout and gives it a per-side allowance: a side with nothing
+beyond it gets nothing, and the opposite side takes double. So the About lot in
+the bottom-right corner grows up and left by 60px rather than off the screen,
+and every lot still ends up the same size. Recomputed on resize, on load once
+fonts have settled, and if the pointer flips between touch and mouse.
+
+Because `.tile` was already a size container, none of the content upgrades had
+to be written twice — growing the lot re-runs B's existing `@container` rules.
+
+**Still true from B:** one screen with no scrolling, area is weight, the case
+opens in a sheet beside the plan with the plan shrunk to a navigator. The lift
+is switched off while a case is open, so a lifted lot can't cover the sheet.
+Touch is unchanged — no hover there, so the reveal stays printed in-flow and one
+tap opens the case.
+
+**Weak:** the same things that were weak about B. The no-scroll rule still has
+to hold as content grows; at 1280×720 the small lots lose their screenshot
+strips; those strips are narrow peeks at any size, and fixing that properly
+needs a per-image crop field the schema doesn't have.
