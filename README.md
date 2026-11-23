@@ -10,6 +10,7 @@ js/main.js          renders the page from the data file
 data/projects.js    ← all the content lives here
 images/             screenshots
 SHOTS.md            what to capture for each project
+design-explorations/  the rejected directions, kept for reference
 ```
 
 The split is deliberate: **content** is in `data/projects.js`, **design** is in
@@ -95,28 +96,40 @@ whatever happens to be at the top. Plain `"left top"` is the default.
 Every field is optional except `id`, `name` and `scale`. Leave one out and that
 part of the card simply doesn't render.
 
-**The three scales** carry the hierarchy, so use them to say how much a project
-matters rather than giving everything the same card:
+**The three scales set how much of the plan a project occupies**, which is the
+whole idea of the layout — area is weight:
 
-- `featured` — filled panel, full-width lead screenshot, two-column body.
-  Currently just Footini.
-- `medium` — outlined panel, screenshots in a side column.
-- `compact` — no panel at all, separated by rules, grouped into one list.
-  Consecutive compact projects automatically share that list.
+- `featured` — two columns by three rows. Currently just Footini.
+- `medium` — two columns by one row.
+- `compact` — a single cell.
 
-The first decision on the featured project is expanded by default; everything
-else starts collapsed.
+The grid is four columns on a desktop screen and the lots flow densely, so
+changing a scale rearranges the plan on its own. The layout is built to fit one
+screen with no scrolling, so adding projects eats into the space the existing
+ones get — past six or seven lots it will need rethinking rather than just
+another entry.
 
 ## Editing the design
 
 All of it is in `css/style.css`, and the colours are CSS custom properties at
-the top. Change `--lumen` and the accent changes everywhere — links, the Live
-chip, focus rings, buttons. There's a matching dark-mode block right below it;
-both need the same token names. Nothing else in the file hard-codes a colour.
+the top: `--paper` and `--card` for the surfaces, `--ink` through `--ink-3` for
+text, `--rule` for the hairlines, and `--green` / `--amber` / `--slate` for the
+three status tones. `--accent` points at `--green`, so changing that one line
+moves every focus ring, active outline and "open the case" link together.
 
-Two typefaces, loaded from Google Fonts in `index.html`: Bricolage Grotesque
-for headings and interface text, Newsreader for body copy. Both have real
-fallbacks, so the page is fine if the fonts fail to load.
+Two typefaces, loaded from Google Fonts in `index.html`: Instrument Serif for
+project names, Instrument Sans for everything else, with the system monospace
+stack for the small labels. All three have real fallbacks.
+
+The design is light-only — there's no dark-mode block. If you want one, add a
+`@media (prefers-color-scheme: dark)` block redefining the same tokens; nothing
+outside `:root` hard-codes a colour.
+
+**The hover lift** is the one piece where the CSS and the JS have to agree.
+`--lift-to` in the CSS sets how far a lot grows, and `setLiftBounds()` in
+`js/main.js` reads that value to work out each lot's per-side allowance so an
+edge lot grows inward instead of off the screen. Change the distance in the CSS
+and the JS follows; the comments in both files say so.
 
 ## Deploying to GitHub Pages
 
@@ -168,9 +181,10 @@ usually takes under an hour.
 - **The page needs JavaScript**, since it renders from the data file. There's a
   `<noscript>` block with the essentials and a contact link for the rare visitor
   without it.
-- **Accessibility:** semantic landmarks, a skip link, visible focus rings,
-  `prefers-reduced-motion` respected, and the whole thing is keyboard-operable.
-  The collapsible decisions are native `<details>` elements, so they work
-  without JavaScript and announce correctly to screen readers.
+- **Accessibility:** semantic landmarks, a skip link, visible focus rings and
+  `prefers-reduced-motion` respected. Each lot is a real link to `#<project id>`,
+  so the plan is keyboard-navigable and every case is deep-linkable; opening one
+  moves focus into the sheet and closing restores it, and Escape or the browser
+  back button both close it.
 - **Weight:** about 40KB of HTML, CSS and JS plus the screenshots. Images below
   the first one are lazy-loaded.

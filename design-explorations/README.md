@@ -1,8 +1,12 @@
 # Design explorations
 
 Four pages: three starting directions built by three separate design passes
-working in parallel (A, B, C), and **D, the current pick** — B's layout with
-the hover rebuilt. Open `index.html` to flip between them, or serve the repo and
+working in parallel (A, B, C), and **D** — B's layout with the hover rebuilt.
+
+**D has been promoted to the real site.** It was split back into
+`../index.html`, `../css/style.css` and `../js/main.js`, so `d-combined.html`
+here is a frozen snapshot that will drift from the live version. Edit the root
+files, not this one. Open `index.html` to flip between them, or serve the repo and
 visit `/design-explorations/`. D is written up at the bottom.
 
 Each one is a **working page**, not a mockup: it loads the real
@@ -10,9 +14,8 @@ Each one is a **working page**, not a mockup: it loads the real
 click both do what they claim. None of them has been merged into the site —
 `../index.html` is still the current design, kept for comparison.
 
-The point of three was to cherry-pick, and D is the result so far. The
-trade-offs below are still worth reading — nothing has been merged into the
-site yet.
+The point of three was to cherry-pick, and D was the result. The trade-offs
+below are kept because they record why the other two were turned down.
 
 ---
 
