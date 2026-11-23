@@ -85,11 +85,13 @@ window.SITE = {
         },
         {
           file: "footini-game.png",
+          focus: "center top",
           alt: "An Overlap daily grid: clubs and a position on the axes, nine empty cells",
           caption: "Overlap — the daily 3×3",
         },
         {
           file: "footini-daily.png",
+          focus: "center top",
           alt: "The daily page, showing the day-streak panel and today's two puzzles",
           caption: "The daily set and streak panel",
         },
@@ -136,6 +138,7 @@ window.SITE = {
       shots: [
         {
           file: "pickem-home.png",
+          focus: "center 42%",
           alt: "The Pick'em landing page: join a league or create one",
           caption: "No sign-up — join a league or start one",
         },
@@ -186,6 +189,7 @@ window.SITE = {
       shots: [
         {
           file: "kalshi-dashboard.png",
+          focus: "left top",
           alt: "The tuning playground: model parameter sliders beside Brier score, goals bias and a per-gameweek table",
           caption: "Drag a parameter, every number refits",
         },
@@ -193,51 +197,48 @@ window.SITE = {
     },
 
     {
-      id: "arsenal",
-      name: "Premier League analytics",
+      id: "travel",
+      name: "Travel activity app",
       scale: "compact",
       tagline:
-        "A match and player pipeline into DuckDB with a Streamlit exploration tool — shot maps, expected goals and pressing metrics.",
-      status: { label: "Working", tone: "live" },
+        "Log, plan and share travel activities. Web first, iOS later from the same codebase — and a shared link has to look right in iMessage.",
+      status: { label: "In progress", tone: "progress" },
 
       problem:
-        "Public stats sites answer the questions they chose in advance. I wanted to ask my own about pressing, transitions and chance quality, which meant owning the data rather than reading someone else's dashboard.",
+        "Trip plans end up scattered across notes, screenshots and group chats. I wanted one place to keep them and a link I could send someone. The link turned out to be the hard part: sharing has to work without making the whole trip public, and it has to render as a proper preview card in iMessage.",
 
       built: [
-        "An ingest pipeline pulling match, player and shot-level data into a local DuckDB warehouse, with name reconciliation across two sources that spell players and clubs differently.",
-        "Derived metrics computed rather than scraped — PPDA, pressing, transition — and a shared charting layer including pitch plots.",
-        "A Streamlit app with metrics grouped and colour-coded by category instead of one chart at a time, plus static Plotly exports.",
+        "An Expo Router app in strict TypeScript — web first, iOS later from the same codebase — with Supabase Postgres and Auth behind row-level security, TanStack Query, NativeWind, deployed on Vercel.",
+        "Trips and activities with three visibility levels: private, public, and an unlisted \"send it to a friend\" link on a ten-character slug.",
+        "Server-rendered Open Graph tags per share route, because iMessage doesn\u2019t run JavaScript when it builds a link preview — so the tags have to be in the HTML the server returns, not added by the client.",
       ],
 
-      tech: ["Python", "DuckDB", "Streamlit", "Plotly", "FotMob", "Understat"],
+      tech: ["TypeScript", "Expo", "React Native", "Supabase", "Postgres + RLS", "TanStack Query", "Vercel", "GitHub Actions"],
 
       decisions: [
         {
-          title: "FBref blocked me",
-          body: "This started on FBref and FBref's bot wall ended that. Because the scrapers were already isolated behind their own module, moving the pipeline to FotMob plus Understat didn't touch the schema, the metrics or the charts. That wasn't foresight about getting blocked; the seam just happened to be in the right place.",
+          title: "Unlisted links can\u2019t be done with row-level security alone",
+          body: "Private rows are owner-only and public rows are readable by anyone — both are one policy each. The unlisted link is the awkward one, because row-level security can\u2019t tell whether a row was fetched by someone who had the slug or scraped out of a listing.\n\nSo unlisted rows are deliberately selectable by no policy at all. They\u2019re reachable only through SECURITY DEFINER functions that demand the exact ten-character slug. It\u2019s checked two ways: CI applies every migration to a real Postgres and asserts that a logged-out client can\u2019t list trips, that a slug opens an unlisted trip but never a private one, and that a private activity stays hidden inside a shared trip — then the same boundary is re-checked against the live project using only the anonymous key a browser would have.",
         },
         {
-          title: "Checkpoint every ten matches",
-          body: "FotMob resets connections under sustained sequential requests, and losing a season's scraping to one dropped socket at match 340 isn't acceptable. Progress flushes to DuckDB every ten matches, a match that fails after retries is skipped rather than aborting the run, finished matches are cached and never refetched, and writes are idempotent — so re-running is always safe.\n\nThe cache also distinguishes what goes stale. A finished match is final. Understat's season aggregates will quietly serve last week's numbers forever without an explicit refresh.",
+          title: "CI is the build machine",
+          body: "My main machine is an Intel Mac on macOS 12, and Homebrew has no Node builds for it. Rather than fight that, CI became the authoritative build: every push installs dependencies, typechecks, exports the web build, boots the server output, and asserts both the Open Graph tags and the database security boundary.\n\nIt also uploads the resolved lockfile as an artifact, since I can\u2019t generate one locally. The constraint turned out to be useful — the build that matters is the clean one, not the one that happens to work on my laptop.",
         },
       ],
 
       status_detail:
-        "Pipeline and dashboard both working against a populated database. Refreshing is manual on purpose — no scheduled scraping, I pull during international breaks.",
+        "Early, and further along underneath than on the surface. It\u2019s deployed and the trips and activities screens are up, but production isn\u2019t pointed at Supabase yet, so it shows a \u201Cnot connected to a database\u201D notice and nothing saves. The security model and the build pipeline are ahead of the product.",
 
       links: [],
       repoPrivate: true,
+      repoNote: "Source is in a private repo. Happy to walk through it.",
 
       shots: [
         {
-          file: "arsenal-shotmap.png",
-          alt: "A shot map on a pitch outline, marker size scaled by expected goals, goals in red",
-          caption: "671 shots, sized by xG, from the local warehouse",
-        },
-        {
-          file: "arsenal-dashboard.png",
-          alt: "The Streamlit app showing Premier League metrics grouped by category",
-          caption: "The metric explorer",
+          file: "travel-app.png",
+          focus: "center 62%",
+          alt: "The travel app running on Vercel, showing a notice that no database is connected",
+          caption: "Deployed. With no database wired up it says so plainly rather than failing",
         },
       ],
     },

@@ -290,6 +290,36 @@ a { color: var(--ink); }
   text-wrap: balance;
 }
 .tile__tagline { margin-top: 7px; color: var(--ink-2); font-size: 13.5px; line-height: 1.4; text-wrap: pretty; }
+
+/* ------------------------------------------------- room for the preview --
+   A 1x1 lot is ~235px tall. Name, tagline and tech chips used to eat all but
+   60-90px of that, so the screenshot was a sliver — mostly whatever happened
+   to be at the top of the image. At rest the smaller lots now drop the tech
+   chips and hold the tagline to two lines, which roughly doubles the window.
+   The chips come back when the lot is lifted, where there is room for them. */
+.tile--medium .tile__tech,
+.tile--compact .tile__tech { display: none; }
+
+.tile--medium .tile__tagline,
+.tile--compact .tile__tagline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.tile--medium .tile__window,
+.tile--compact .tile__window { min-height: 46%; }
+
+@media (hover: hover) and (pointer: fine) {
+  .plan__grid .tile:hover .tile__tech,
+  .plan__grid .tile:focus-visible .tile__tech,
+  .plan__grid .tile.is-lifted .tile__tech { display: flex; }
+
+  .plan__grid .tile:hover .tile__tagline,
+  .plan__grid .tile:focus-visible .tile__tagline,
+  .plan__grid .tile.is-lifted .tile__tagline { -webkit-line-clamp: 4; }
+}
 .tile__tech { display: none; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
 .tile__tech li, .plate__tech li {
   font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em;
@@ -703,6 +733,10 @@ a { color: var(--ink); }
       }
       var shot = shots[idx++];
       var img = el("img", { src: IMG + shot.file, alt: "", decoding: "async" });
+      /* Which part of a wide screenshot survives the crop. Without this a
+         tall-and-narrow window shows whatever happens to be top-left, which
+         for Pick'em is its navy nav bar and nothing else. */
+      if (shot.focus) img.style.objectPosition = shot.focus;
       img.addEventListener("load", function () { win.classList.add("has-img"); });
       img.addEventListener("error", function () { img.remove(); tryNext(); });
       pane.appendChild(img);

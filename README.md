@@ -85,7 +85,12 @@ page.
 | `links` | Array of `{ label, href, primary }`. `primary: true` is the dark button |
 | `repoPrivate` | `true` adds a "source isn't public" line |
 | `repoNote` | Optional — replaces that line's wording for one project |
-| `shots` | Array of `{ file, alt, caption }` — see SHOTS.md |
+| `shots` | Array of `{ file, alt, caption, focus }` — see SHOTS.md |
+
+`focus` on a shot is optional and only matters where a screenshot is cropped
+to fit a short window — it becomes the image's `object-position`, so
+`"center 62%"` keeps the useful middle of a tall screenshot in frame instead of
+whatever happens to be at the top. Plain `"left top"` is the default.
 
 Every field is optional except `id`, `name` and `scale`. Leave one out and that
 part of the card simply doesn't render.

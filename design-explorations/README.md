@@ -162,3 +162,20 @@ tap opens the case.
 to hold as content grows; at 1280×720 the small lots lose their screenshot
 strips; those strips are narrow peeks at any size, and fixing that properly
 needs a per-image crop field the schema doesn't have.
+
+### Changes since D was first built
+
+**Premier League analytics is off the page**, swapped for the **travel activity
+app** (Expo + Supabase, deployed on Vercel). The analytics project hasn't turned
+up a real finding yet, so it was carrying a slot it hadn't earned.
+
+**The smaller lots show a real preview now.** Footini had 76% of its lot as
+screenshot; the others had 26–38% — slivers that mostly showed whatever sat at
+the top-left of the image, which for Pick'em was its navy nav bar. At rest the
+smaller lots now drop their tech chips and hold the tagline to two lines, which
+roughly doubles the window, and a new optional `focus` field per shot sets the
+image's `object-position` so the crop lands on the useful part. The tech chips
+and the full tagline come back when the lot is lifted, where there's room.
+
+That `focus` field is the per-image crop control the earlier notes said was
+missing from the schema.
