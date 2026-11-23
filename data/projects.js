@@ -236,9 +236,9 @@ window.SITE = {
       shots: [
         {
           file: "travel-app.png",
-          focus: "center 62%",
-          alt: "The travel app running on Vercel, showing a notice that no database is connected",
-          caption: "Deployed. With no database wired up it says so plainly rather than failing",
+          focus: "center 22%",
+          alt: "The new-trip form: trip name, destination, dates and group size",
+          caption: "Starting a trip \u2014 group size pre-fills how each activity\u2019s cost is split",
         },
       ],
     },
