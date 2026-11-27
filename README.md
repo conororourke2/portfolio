@@ -10,7 +10,6 @@ js/main.js          renders the page from the data file
 data/projects.js    ← all the content lives here
 images/             screenshots
 SHOTS.md            what to capture for each project
-design-explorations/  the rejected directions, kept for reference
 ```
 
 The split is deliberate: **content** is in `data/projects.js`, **design** is in
@@ -173,6 +172,13 @@ apex at GitHub's four A records (`185.199.108.153`, `.109.153`, `.110.153`,
 `.111.153`), or point a `www` subdomain at `conororourke2.github.io` with a
 CNAME record. Tick **Enforce HTTPS** once the certificate is issued, which
 usually takes under an hour.
+
+## History
+
+Three other design directions were built and rejected before this one. They're
+not in the working tree — `git show 38d5a9c:design-explorations/` lists them,
+and the write-up of why each was turned down is in that commit's
+`design-explorations/README.md`. The previous scrolling design is at `7cf930d`.
 
 ## Notes
 
