@@ -384,6 +384,20 @@ a { color: var(--ink); }
 .tile__reveal li::before { content: "\2192\00a0"; font-style: normal; color: var(--accent); }
 .tile__open { display: block; margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--accent); }
 
+/* impact: the figures a lot leads with on hover, and the sheet leads with */
+.impact { display: grid; gap: 5px; }
+.impact li {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.2;
+  padding-left: 1.1em;
+  text-indent: -1.1em;
+  overflow-wrap: anywhere;
+}
+.impact li::before { content: "\2022\00a0\00a0"; color: var(--accent); }
+.sheet .impact li { font-size: 18px; line-height: 1.35; }
+@container tile (min-width: 420px) { .impact li { font-size: 20px; } }
+
 /* about lot */
 .tile--about { background: var(--paper); }
 .tile--about .tile__name { font-size: 20px; }

@@ -79,7 +79,8 @@ page.
 | `problem` | Why you built it. String, or an array for several paragraphs |
 | `built` | Array of bullets |
 | `tech` | Array of short labels |
-| `decisions` | Array of `{ title, body }` — rendered as expandable rows |
+| `impact` | Array of short lines — what the project actually did. Shown on hover and at the top of the case |
+| `decisions` | Array of `{ title, body }` — shown inside the case, not on the plan |
 | `notes` | Optional "How it's put together" aside |
 | `status_detail` | Optional "Where it stands" aside |
 | `links` | Array of `{ label, href, primary }`. `primary: true` is the dark button |

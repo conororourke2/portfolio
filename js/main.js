@@ -121,7 +121,7 @@
 
   /* ---- a lot on the plan ----------------------------------------------------- */
   function tileFor(project, i) {
-    var decisions = project.decisions || [];
+    var impact = project.impact || [];
     var nameId = "tile-" + project.id + "-name";
     var tagId = "tile-" + project.id + "-tag";
 
@@ -142,8 +142,12 @@
         techList(project.tech, "tile__tech")),
       windowFor(project),
       el("div", { "class": "tile__reveal" },
-        decisions.length ? el("span", { "class": "mono", text: decisionsHeading(decisions) }) : null,
-        decisions.length ? el("ol", null, decisions.map(function (d) { return el("li", { text: d.title }); })) : null,
+        /* Hovering shows what the project actually did. The reasoning behind
+           it is still in the case sheet for anyone who wants it, but it is
+           not what earns the click. */
+        impact.length ? el("span", { "class": "mono", text: "Impact" }) : null,
+        impact.length ? el("ul", { "class": "impact" },
+          impact.map(function (t) { return el("li", { text: t }); })) : null,
         el("span", { "class": "tile__open", text: "Open the case →" }))
     );
     return tile;
@@ -268,6 +272,9 @@
       (project.shots && project.shots.length) ? el("div", { "class": "shots" }, project.shots.map(shotFigure)) : null,
       el("div", { "class": "sheet__cols" },
         el("div", null,
+          (project.impact && project.impact.length)
+            ? block("Impact", el("ul", { "class": "impact" },
+                project.impact.map(function (t) { return el("li", { text: t }); })), "prose") : null,
           project.problem ? block("The problem", paragraphs(project.problem), "prose") : null,
           (project.built && project.built.length) ? block("What I built", el("ul", null, project.built.map(function (t) { return el("li", { text: t }); })), "prose") : null,
           (project.tech && project.tech.length) ? block("Built with", techList(project.tech, "tech")) : null,

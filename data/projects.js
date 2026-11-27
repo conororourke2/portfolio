@@ -14,8 +14,8 @@ window.SITE = {
 
   /* The quieter lines under the hero rule. One string per line. */
   standfirst: [
-    "Sales engineer at Keyence since 2024. Biomedical engineering before that. Minneapolis.",
-    "Five projects below. One is live with eleven games in it. The rest run from finished to honestly unfinished, and I've said which is which.",
+    "I sell microscopes and measurement systems at Keyence in Minneapolis. I studied biomedical engineering before that.",
+    "In my own time I build football data products. Five of them are below \u2014 one is live, the rest sit somewhere between finished and honestly unfinished.",
   ],
 
   links: [
@@ -26,8 +26,8 @@ window.SITE = {
   ],
 
   about: [
-    "I did a biomedical engineering degree expecting to end up in a lab, and ended up in front of customers instead. At Keyence I sell microscopy and measurement systems. Most of the job is walking into a lab where someone has a problem they can't describe yet, working out what they actually need to see, and proving a machine can see it.",
-    "The projects here are that job applied to my own ideas. I pick a question I can't answer, decide what a working answer would look like, build it, then try to be straight about what it did and didn't prove. The Kalshi model is overconfident on home favourites. The analytics pipeline only exists in its current form because FBref blocked my scraper. Those are usually the parts worth talking about.",
+    "I expected to end up in a lab. I ended up in front of customers instead, and it turned out to suit me better. At Keyence I sell microscopy and measurement systems, which mostly means walking into a lab where someone has a problem they can\u2019t quite describe yet, working out what they actually need to see, and proving a machine can see it.",
+    "The projects here are the same job on questions nobody asked me to answer. I pick something I want to know, decide what a working answer would look like, build it, and then try to be straight about what it did and didn\u2019t prove. The Kalshi model is the honest example: it forecasts better than a naive baseline, but its closing-line value says the edge isn\u2019t real yet. I\u2019d rather measure that and say so than leave it unmeasured.",
   ],
 
   /* -------------------------------------------------------------------------
@@ -52,6 +52,12 @@ window.SITE = {
         "Eleven games across 36 modes, all playable: transfer-fee guessing, career paths, a Connections-style grid, a six-degrees pathfinder, a build-your-XI drafting game, a 3×3 overlap grid, squad recall, and a relay that tours football history by whichever player you name.",
         "A daily set with day-streaks and banked freezes for a missed day, global leaderboards, and private mini-leagues you join by share link.",
         "An installable PWA with offline shell and service worker, deployed to Fly.io and running at footini.fly.dev.",
+      ],
+
+      impact: [
+        "Eleven games across 36 modes, live in production and installable as an app.",
+        "Runs on an open-data pool of 5,130 players \u2014 a 5,111-player team-mate graph, 6,012 club squads and 1,226 club-seasons \u2014 built from Wikidata rather than licensed feeds.",
+        "No audience yet. It is built and deployed; getting people onto it is the next problem, not a solved one.",
       ],
 
       tech: ["Python", "Flask", "SQLite", "Vanilla JS", "PWA", "Wikidata SPARQL", "Docker", "Fly.io", "pytest"],
@@ -115,6 +121,11 @@ window.SITE = {
         "No login at all — an email address and a session cookie. Flask over SQLAlchemy, with a pytest suite covering the scoring maths and the eligibility logic.",
       ],
 
+      impact: [
+        "48 tests over the scoring maths and the gameweek and eligibility logic \u2014 the parts that silently corrupt a season if they are wrong.",
+        "Survives its own data source: because the app only reads the local database, a rate limit or an outage upstream can\u2019t take the site down, only make the scores stale.",
+      ],
+
       tech: ["Python", "Flask", "SQLAlchemy", "SQLite", "football-data.org", "pytest", "Docker"],
 
       decisions: [
@@ -167,6 +178,12 @@ window.SITE = {
         "A paper tracker that promotes qualifying edges, snapshots closing prices, settles finished fixtures and reports closing-line value. Plus an interactive tuning dashboard and cron entry points.",
       ],
 
+      impact: [
+        "549 settled paper positions across 65 fixtures. $961.91 staked, $984.96 returned \u2014 +$23.05, a 2.4% return, on a 45% hit rate.",
+        "Forecasts better than a naive baseline: a Brier score of 0.633 against the baseline\u2019s 0.657 over 320 matches.",
+        "Mean closing-line value is \u22120.008. That is the number that separates an edge from a lucky run, and right now it says the edge isn\u2019t proven \u2014 which is exactly why the tracker measures it before any money is involved.",
+      ],
+
       tech: ["Python", "SQLite", "Dixon-Coles", "Understat", "Kalshi trade-api", "pytest"],
 
       decisions: [
@@ -211,6 +228,12 @@ window.SITE = {
         "An Expo Router app in strict TypeScript — web first, iOS later from the same codebase — with Supabase Postgres and Auth behind row-level security, TanStack Query, NativeWind, deployed on Vercel.",
         "Trips and activities with three visibility levels: private, public, and an unlisted \"send it to a friend\" link on a ten-character slug.",
         "Server-rendered Open Graph tags per share route, because iMessage doesn\u2019t run JavaScript when it builds a link preview — so the tags have to be in the HTML the server returns, not added by the client.",
+      ],
+
+      impact: [
+        "Every push runs the real build: typecheck, web export, server boot, Open Graph assertions, and a row-level-security test applied to a live Postgres.",
+        "Unlisted share links are proven unreachable without the exact ten-character slug \u2014 checked in CI, then checked again against the deployed project using only the anonymous key a browser gets.",
+        "No users. Deployed and building cleanly, but production isn\u2019t pointed at a database yet.",
       ],
 
       tech: ["TypeScript", "Expo", "React Native", "Supabase", "Postgres + RLS", "TanStack Query", "Vercel", "GitHub Actions"],
@@ -258,6 +281,11 @@ window.SITE = {
         "A lesson compiler: a YAML script of steps becomes one MP3 with an English narrator, native Polish voices and timed pauses, plus a timestamped transcript. Step types cover teaching a phrase, recall prompts, backward build-up of long phrases, and dialogue turns.",
         "A local English-to-Polish lookup page with play buttons, for the phrases that come up while packing.",
         "A checker that round-trips every phrase through machine translation both ways, to catch typos before they end up in audio I'll practise for a week.",
+      ],
+
+      impact: [
+        "One full lesson compiles to a single MP3 with timed pauses and a timestamped transcript, from a script I can edit by hand.",
+        "Pauses are computed per phrase and speech is cached per phrase, so correcting one line rebuilds one line instead of the whole lesson.",
       ],
 
       tech: ["Python", "edge-tts", "deep-translator", "ffmpeg", "YAML"],
