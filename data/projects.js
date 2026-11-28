@@ -55,9 +55,8 @@ window.SITE = {
       ],
 
       impact: [
-        "Eleven games across 36 modes, live in production and installable as an app.",
-        "Runs on an open-data pool of 5,130 players \u2014 a 5,111-player team-mate graph, 6,012 club squads and 1,226 club-seasons \u2014 built from Wikidata rather than licensed feeds.",
-        "No audience yet. It is built and deployed; getting people onto it is the next problem, not a solved one.",
+        "Puts eleven games and 36 difficulty modes in one place, so the same lineup works for a stat-head and for someone who just likes football \u2014 live in production and installable as an app.",
+        "Runs on an open-data pool of 5,130 players \u2014 a 5,111-player team-mate graph, 6,012 club squads and 1,226 club-seasons \u2014 so none of it depends on a licensed feed.",
       ],
 
       tech: ["Python", "Flask", "SQLite", "Vanilla JS", "PWA", "Wikidata SPARQL", "Docker", "Fly.io", "pytest"],
@@ -122,8 +121,8 @@ window.SITE = {
       ],
 
       impact: [
-        "48 tests over the scoring maths and the gameweek and eligibility logic \u2014 the parts that silently corrupt a season if they are wrong.",
-        "Survives its own data source: because the app only reads the local database, a rate limit or an outage upstream can\u2019t take the site down, only make the scores stale.",
+        "Removes the two things that kill a season-long pick game: there is no password to forget between Saturdays, and the site can\u2019t be taken down by its own data source \u2014 an outage upstream only makes the scores stale.",
+        "48 tests over the scoring maths and the gameweek and eligibility logic, which are the parts that silently corrupt a season if they are wrong.",
       ],
 
       tech: ["Python", "Flask", "SQLAlchemy", "SQLite", "football-data.org", "pytest", "Docker"],
@@ -231,9 +230,8 @@ window.SITE = {
       ],
 
       impact: [
-        "Every push runs the real build: typecheck, web export, server boot, Open Graph assertions, and a row-level-security test applied to a live Postgres.",
-        "Unlisted share links are proven unreachable without the exact ten-character slug \u2014 checked in CI, then checked again against the deployed project using only the anonymous key a browser gets.",
-        "No users. Deployed and building cleanly, but production isn\u2019t pointed at a database yet.",
+        "Makes a trip shareable without making it public. Unlisted links are proven unreachable without the exact ten-character slug \u2014 checked in CI, then checked again against the deployed project using only the anonymous key a browser gets.",
+        "Ships from a machine that can\u2019t build it. Every push runs the real build in CI: typecheck, web export, server boot, Open Graph assertions, and a row-level-security test applied to a live Postgres.",
       ],
 
       tech: ["TypeScript", "Expo", "React Native", "Supabase", "Postgres + RLS", "TanStack Query", "Vercel", "GitHub Actions"],
@@ -284,8 +282,8 @@ window.SITE = {
       ],
 
       impact: [
-        "One full lesson compiles to a single MP3 with timed pauses and a timestamped transcript, from a script I can edit by hand.",
-        "Pauses are computed per phrase and speech is cached per phrase, so correcting one line rebuilds one line instead of the whole lesson.",
+        "Gets Pimsleur\u2019s method with the phrases I actually need \u2014 a YAML script compiles to one MP3 with timed pauses, native voices and a timestamped transcript.",
+        "Makes iterating cheap: pauses are computed per phrase and speech is cached per phrase, so fixing one line rebuilds one line instead of the whole lesson.",
       ],
 
       tech: ["Python", "edge-tts", "deep-translator", "ffmpeg", "YAML"],
