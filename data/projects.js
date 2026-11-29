@@ -46,12 +46,12 @@ window.SITE = {
       status: { label: "Live", tone: "live" },
 
       problem:
-        "Football trivia games are scattered across a dozen single-purpose sites, and they all pitch at roughly one difficulty: too easy for stat-heads, too obscure for everyone else. I wanted one place that held a whole lineup, remembered how you were doing, and let you pick how hard it should be — with a real answer to \"hard for whom?\"",
+        "Football trivia is scattered across a dozen single-purpose sites, and they all pitch at one difficulty \u2014 too easy for stat-heads, too obscure for everyone else.",
 
       built: [
-        "Eleven games across 36 modes, all playable: transfer-fee guessing, career paths, a Connections-style grid, a six-degrees pathfinder, a build-your-XI drafting game, a 3×3 overlap grid, squad recall, and a relay that tours football history by whichever player you name.",
-        "A daily set with day-streaks and banked freezes for a missed day, global leaderboards, and private mini-leagues you join by share link.",
-        "An installable PWA with offline shell and service worker, deployed to Fly.io and running at footini.fly.dev.",
+        "Eleven games across 36 modes: transfer-fee guessing, career paths, a Connections-style grid, a six-degrees pathfinder, build-your-XI, a 3\u00d73 overlap grid, squad recall and a relay through football history.",
+        "A daily set with streaks and banked freezes, global leaderboards, and private mini-leagues you join by link.",
+        "An installable PWA with an offline shell, deployed to Fly.io.",
       ],
 
       impact: [
@@ -64,11 +64,11 @@ window.SITE = {
       decisions: [
         {
           title: "How hard is hard?",
-          body: "Every game shares one four-rung ladder, and the rungs come from data rather than my own guess at what's difficult. The measure is Wikidata sitelink count — how many language Wikipedias carry a player — which stands in nicely for \"would a normal person recognise this name\". Each rung cuts the pool at a fame threshold.\n\nWhere fame was the wrong measure I used something else. Overlap's rungs are set by how many players could legitimately fill a square (median 16, 13, 10, 9). The easiest rung also changes the task rather than just the pool: it turns typing a name into tapping one of four, because recall and recognition aren't two points on one scale.",
+          body: "One four-rung ladder across every game, cut from Wikidata sitelink counts \u2014 how many language Wikipedias carry a player, which stands in for whether you\u2019d recognise the name.\n\nWhere fame was the wrong measure I used another: Overlap\u2019s rungs are set by how many players could legitimately fill a square. The easiest rung also swaps typing for tapping, because recall and recognition aren\u2019t two points on one scale.",
         },
         {
-          title: "You can't add the scores together",
-          body: "Mini-leagues needed a ranking, and the obvious rule was wrong. Overlap tops out near 1,900 and the Kit Numbers Grid at 100, so a cross-game total is really just the Overlap score under another name.\n\nLeagues award a point for everyone you beat, per game. Each game counts equally whatever its scale, and any new daily game inherits sane scoring with no normalisation table to maintain.",
+          title: "You can\u2019t add the scores together",
+          body: "Overlap tops out near 1,900 and the Kit Numbers Grid at 100, so a cross-game total is just the Overlap score renamed. Leagues award a point for everyone you beat, per game \u2014 every game counts equally, and any new one inherits it free.",
         },
       ],
 
@@ -115,9 +115,9 @@ window.SITE = {
         "Season-long pick games die on friction. The ones I'd played either wanted a password nobody remembers between Saturdays, or broke mid-matchday when their free fixture API rate-limited them.",
 
       built: [
-        "One pick a week: choose a team to win, predict the scoreline. A win scores 1, the right margin adds 1, an exact scoreline adds another. Each club is usable once per 20-week cycle, so saving Arsenal for a kind fixture is a real decision.",
+        "One pick a week: choose a winner, predict the scoreline. A win scores 1, the right margin adds 1, an exact scoreline adds another. Each club is usable once per 20-week cycle, so saving Arsenal for a kind fixture is a real decision.",
         "Private leagues, global leaderboards, a survivor mode and Champions League support.",
-        "No login at all — an email address and a session cookie. Flask over SQLAlchemy, with a pytest suite covering the scoring maths and the eligibility logic.",
+        "No login \u2014 an email address and a session cookie. Flask over SQLAlchemy, with a pytest suite on the scoring and eligibility logic.",
       ],
 
       impact: [
@@ -130,11 +130,11 @@ window.SITE = {
       decisions: [
         {
           title: "The app never calls the API",
-          body: "The free football-data.org tier allows ten requests a minute. Fine for a cron job, hopeless for a web app on a matchday. So the Flask app only reads the local database, and a separate script does all the fetching: pull teams, upsert fixtures and results, score anything newly finished. Daily normally, hourly on matchdays.\n\nThe app can't be rate-limited into a 500, and it still serves a sensible page when the upstream feed is down. It just shows slightly stale scores.",
+          body: "The free football-data.org tier allows ten requests a minute \u2014 fine for a cron job, hopeless for a web app on a matchday. So the app only reads the local database and a separate script does the fetching, daily and hourly on matchdays.\n\nIt can\u2019t be rate-limited into a 500, and an upstream outage only makes the scores stale.",
         },
         {
-          title: "A scoring rule I'm still not sure about",
-          body: "The margin bonus compares predicted goal difference against actual goal difference, not the scoreline. Pick Arsenal and predict 2–1, and a 3–2 win still earns it. I couldn't settle from the rules whether that's what \"correct margin\" should mean, so it's documented in the scoring module and flagged in the README as an assumption to revisit, rather than left for someone to discover from a confusing score.",
+          title: "A scoring rule I\u2019m still not sure about",
+          body: "The margin bonus compares predicted goal difference against actual, not the scoreline \u2014 so predicting Arsenal 2\u20131 still earns it on a 3\u20132 win. I couldn\u2019t settle whether that\u2019s what \u201Ccorrect margin\u201D should mean, so it\u2019s flagged in the README rather than left to surprise someone.",
         },
       ],
 
@@ -172,9 +172,9 @@ window.SITE = {
         "Kalshi lists yes/no contracts on Premier League matches. Sometimes the price looks wrong. Building a model that disagrees with a market is easy; working out whether the disagreement is signal is the actual problem.",
 
       built: [
-        "A two-stage Poisson model — team ratings from expected goals, then per-fixture multipliers — feeding a Dixon-Coles score matrix that prices result, over/under and spread markets.",
-        "Expected-goals ingestion from Understat, a rate-limited client for Kalshi's public orderbook endpoints, automatic ticker-to-fixture mapping, and a scanner that logs every model-versus-market disagreement.",
-        "A paper tracker that promotes qualifying edges, snapshots closing prices, settles finished fixtures and reports closing-line value. Plus an interactive tuning dashboard and cron entry points.",
+        "A two-stage Poisson model \u2014 team ratings from expected goals, then per-fixture multipliers \u2014 feeding a Dixon-Coles score matrix that prices result, over/under and spread markets.",
+        "Expected-goals ingestion from Understat, a rate-limited client for Kalshi\u2019s orderbook, automatic ticker-to-fixture mapping, and a scanner logging every model-versus-market disagreement.",
+        "A paper tracker that promotes qualifying edges, snapshots closing prices, settles finished fixtures and reports closing-line value \u2014 plus an interactive tuning dashboard.",
       ],
 
       impact: [
@@ -188,16 +188,16 @@ window.SITE = {
       decisions: [
         {
           title: "Score the model before trusting it",
-          body: "Every flagged edge is logged with a liquidity tier and a closing-price snapshot, so the model gets judged on closing-line value rather than on whether a few bets landed.\n\nThe backtest write-up includes the parts that don't flatter it. Over 320 matches it scored a Brier of 0.633 against a naive baseline's 0.657 — real signal, but modest. Underdogs and coin-flips are well calibrated. Home favourites are overconfident: at a predicted 0.64 the actual rate was 0.57. Draws come in under-predicted and totals run about 12% hot. That's a to-do list for the calibration pass, which is more use than one accuracy number.",
+          body: "Every flagged edge is logged with a liquidity tier and a closing-price snapshot, so the model is judged on closing-line value rather than on whether a few bets landed.\n\nThe backtest write-up keeps the parts that don\u2019t flatter it: home favourites are overconfident (predicted 0.64, actual 0.57), draws are under-predicted, and totals run about 12% hot. That\u2019s a to-do list, which is more use than one accuracy number.",
         },
         {
-          title: "An edge you can't fill",
-          body: "Markets are tiered by spread and resting size, and the tier is recorded with every logged edge so stakes can be weighted by how fillable a position actually is. The Kelly fraction is also still set to full in the config with a written warning not to act on it: full Kelly asks for 40% of the bankroll on a 25-point edge, which is a sizing bug in waiting rather than a recommendation.",
+          title: "An edge you can\u2019t fill",
+          body: "Markets are tiered by spread and resting size, and the tier rides along with every logged edge so stakes can be weighted by how fillable a position is. The Kelly fraction is still set to full in the config with a written warning not to act on it \u2014 full Kelly asks for 40% of the bankroll on a 25-point edge.",
         },
       ],
 
       status_detail:
-        "Genuinely unfinished. Model, Kalshi integration, scanner, paper tracker and cron routines all work; reporting is partly built and the calibration pass is waiting on more settled bets. Known gaps are documented rather than hidden: Champions League markets need an xG source Understat doesn't carry, a possession multiplier is built but switched off until there's data for it, and postponement detection is a 36-hour heuristic.",
+        "Genuinely unfinished. The model, Kalshi integration, scanner, paper tracker and cron routines work; reporting is partly built and the calibration pass is waiting on more settled bets. Known gaps are documented: Champions League needs an xG source Understat doesn\u2019t carry, the possession multiplier is switched off until there\u2019s data for it, and postponement detection is a 36-hour heuristic.",
 
       links: [],
       repoPrivate: true,
@@ -221,12 +221,12 @@ window.SITE = {
       status: { label: "In progress", tone: "progress" },
 
       problem:
-        "Trip plans end up scattered across notes, screenshots and group chats. I wanted one place to keep them and a link I could send someone. The link turned out to be the hard part: sharing has to work without making the whole trip public, and it has to render as a proper preview card in iMessage.",
+        "Trip plans scatter across notes, screenshots and group chats. I wanted one place to keep them and a link I could send someone \u2014 which has to work without making the whole trip public, and has to render as a proper card in iMessage.",
 
       built: [
-        "An Expo Router app in strict TypeScript — web first, iOS later from the same codebase — with Supabase Postgres and Auth behind row-level security, TanStack Query, NativeWind, deployed on Vercel.",
+        "An Expo Router app in strict TypeScript \u2014 web first, iOS later from the same codebase \u2014 with Supabase Postgres and Auth behind row-level security, deployed on Vercel.",
         "Trips and activities with three visibility levels: private, public, and an unlisted \"send it to a friend\" link on a ten-character slug.",
-        "Server-rendered Open Graph tags per share route, because iMessage doesn\u2019t run JavaScript when it builds a link preview — so the tags have to be in the HTML the server returns, not added by the client.",
+        "Server-rendered Open Graph tags per share route, because iMessage doesn\u2019t run JavaScript when it builds a preview.",
       ],
 
       impact: [
@@ -239,16 +239,16 @@ window.SITE = {
       decisions: [
         {
           title: "Unlisted links can\u2019t be done with row-level security alone",
-          body: "Private rows are owner-only and public rows are readable by anyone — both are one policy each. The unlisted link is the awkward one, because row-level security can\u2019t tell whether a row was fetched by someone who had the slug or scraped out of a listing.\n\nSo unlisted rows are deliberately selectable by no policy at all. They\u2019re reachable only through SECURITY DEFINER functions that demand the exact ten-character slug. It\u2019s checked two ways: CI applies every migration to a real Postgres and asserts that a logged-out client can\u2019t list trips, that a slug opens an unlisted trip but never a private one, and that a private activity stays hidden inside a shared trip — then the same boundary is re-checked against the live project using only the anonymous key a browser would have.",
+          body: "Private rows are owner-only and public rows are readable by anyone \u2014 one policy each. The unlisted link is the awkward one, because row-level security can\u2019t tell whether a row was fetched by someone holding the slug or scraped out of a listing.\n\nSo unlisted rows are selectable by no policy at all, reachable only through SECURITY DEFINER functions demanding the exact slug \u2014 checked in CI against a real Postgres, then again live with only the anonymous key.",
         },
         {
           title: "CI is the build machine",
-          body: "My main machine is an Intel Mac on macOS 12, and Homebrew has no Node builds for it. Rather than fight that, CI became the authoritative build: every push installs dependencies, typechecks, exports the web build, boots the server output, and asserts both the Open Graph tags and the database security boundary.\n\nIt also uploads the resolved lockfile as an artifact, since I can\u2019t generate one locally. The constraint turned out to be useful — the build that matters is the clean one, not the one that happens to work on my laptop.",
+          body: "My main machine is an Intel Mac on macOS 12 and Homebrew has no Node builds for it. Rather than fight that, CI became authoritative: every push installs, typechecks, exports, boots the server and asserts the Open Graph tags and the security boundary. It even uploads the lockfile, since I can\u2019t generate one locally.",
         },
       ],
 
       status_detail:
-        "Early, and further along underneath than on the surface. It\u2019s deployed and the trips and activities screens are up, but production isn\u2019t pointed at Supabase yet, so it shows a \u201Cnot connected to a database\u201D notice and nothing saves. The security model and the build pipeline are ahead of the product.",
+        "Early, and further along underneath than on the surface. Deployed, with the trips and activities screens up, but production isn\u2019t pointed at Supabase yet, so nothing saves. The security model and the build pipeline are ahead of the product.",
 
       links: [],
       repoPrivate: true,
@@ -276,9 +276,9 @@ window.SITE = {
         "Pimsleur's method works — short prompts, timed silences you speak into, spaced review — but you can't write your own lessons, and the phrases I need for a trip aren't the phrases in lesson one.",
 
       built: [
-        "A lesson compiler: a YAML script of steps becomes one MP3 with an English narrator, native Polish voices and timed pauses, plus a timestamped transcript. Step types cover teaching a phrase, recall prompts, backward build-up of long phrases, and dialogue turns.",
-        "A local English-to-Polish lookup page with play buttons, for the phrases that come up while packing.",
-        "A checker that round-trips every phrase through machine translation both ways, to catch typos before they end up in audio I'll practise for a week.",
+        "A lesson compiler: a YAML script of steps becomes one MP3 with an English narrator, native Polish voices and timed pauses, plus a timestamped transcript. Steps cover teaching a phrase, recall prompts, backward build-up and dialogue turns.",
+        "A local English-to-Polish lookup page with play buttons.",
+        "A checker that round-trips every phrase through machine translation both ways, to catch typos before they reach audio I\u2019ll practise for a week.",
       ],
 
       impact: [
@@ -291,12 +291,12 @@ window.SITE = {
       decisions: [
         {
           title: "Pauses sized to the phrase",
-          body: "A fixed three-second gap is far too long after \"tak\" and nowhere near enough for a sentence, and getting that wrong is what makes a generated lesson unusable. Each silence is the spoken phrase's own length times a factor, plus padding, both tunable at the top of the lesson file.\n\nSpeech is cached per phrase, so editing one line re-synthesises one line. There's also a mode that builds the lesson with beeps instead of speech, which makes pacing testable in seconds with no network — the thing you iterate on is the rhythm, not the voices.",
+          body: "A fixed three-second gap is far too long after \u201Ctak\u201D and nowhere near enough for a sentence, and getting it wrong is what makes a generated lesson unusable. Each silence is the phrase\u2019s own length times a factor, plus padding, both tunable at the top of the file.\n\nSpeech is cached per phrase, and a beeps-only mode makes the pacing testable in seconds with no network \u2014 the rhythm is the thing you iterate on, not the voices.",
         },
       ],
 
       status_detail:
-        "Working, first lesson built. Both the speech and translation routes are unofficial free services, so the README documents what to swap if either breaks. The checker is explicit about its limit: it catches typos and wrong words, and can't prove case endings or formal address are right.",
+        "Working, first lesson built. Both the speech and translation routes are unofficial free services, so the README documents what to swap if either breaks. The checker is explicit about its limit: it catches typos and wrong words, not case endings or formal address.",
 
       links: [],
       repoPrivate: true,
